@@ -60,4 +60,4 @@ This gives SOCRIX five rules:
 ## 5. Security and operating environment
 - Localhost bind by default; read-only API; no outbound calls; no CDN; no AI model.
 - The pseudonym key comes from `SOCRIX_PSEUDONYM_KEY`, supplied from outside the repository.
-- Everything runs on one laptop: 41k alerts and 166k workflow rows score in about 7.5 seconds; 3× that volume (48 CSEs) in about 27 seconds at 0.85 GB peak memory.
+- Everything runs on a single laptop: 41k alerts and 166k workflow rows score in 2.3 seconds; 3× that volume (48 CSEs) scores in under 9 seconds, with peak memory under 1 GB for the full run (docs/VALIDATION.md §5.4).
