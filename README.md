@@ -94,10 +94,4 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Do n
 
 ## Licence and data notes
 
-Licence terms: see [NOTICE](NOTICE). Third-party material keeps its own terms:
-
-- MITRE ATT&CK® is used under MITRE's terms of use; the reference file is derived from the official STIX bundle, v19.2.
-- The bundled IBM Plex Mono and Noto Sans fonts are under the SIL Open Font License 1.1.
-- The Microsoft GUIDE dataset (CDLA-Permissive-2.0) is not included; only a converter is.
-
-All demo data is synthetic (SimSOC, seed 26157).
+All rights reserved during SIH 2026 evaluation. See [NOTICE](NOTICE) for third-party attributions.
