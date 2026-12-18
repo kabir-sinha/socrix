@@ -10,7 +10,7 @@ REFERENCE = DATA / "reference"
 DB_PATH = DATA / "socrix.duckdb"
 RESULTS = DATA / "results.json"
 AUDIT_LOG = DATA / "audit_log.jsonl"
-ATTACK_REF = REFERENCE / "attack_ref_v19_2.json"
+ATTACK_REF = REFERENCE / "attack_ref_v20_1.json"
 
 # Pseudonymisation key, supplied from outside the repository. The built-in value serves the synthetic demonstration only.
 PSEUDONYM_KEY = os.environ.get("SOCRIX_PSEUDONYM_KEY", "demo-key-change-me").encode()

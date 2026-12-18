@@ -7,8 +7,10 @@ below remains under its own terms.
 ------------------------------------------------------------------------------
 1. MITRE ATT&CK®
 ------------------------------------------------------------------------------
-File:    data/reference/attack_ref_v19_2.json
-Source:  Derived offline from the official MITRE ATT&CK Enterprise STIX bundle, v19.2
+File:    data/reference/attack_ref_v20_1.json
+Source:  Derived offline from the official MITRE ATT&CK Enterprise STIX bundle, v20.1
+         (mitre-attack/attack-stix-data, tag v20.1, commit f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7,
+         enterprise-attack-20.1.json SHA-256 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5)
 Terms:   MITRE ATT&CK Terms of Use — https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
 
 © The MITRE Corporation. This work is reproduced and distributed with the

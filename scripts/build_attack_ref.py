@@ -1,15 +1,29 @@
-"""Rebuild data/reference/attack_ref_v19_2.json from MITRE's official STIX bundle (run once, online).
+"""Rebuild data/reference/attack_ref_v20_1.json from MITRE's official STIX bundle (run once, online).
+
+The bundle is pinned to tag v20.1 of mitre-attack/attack-stix-data (commit below) and its SHA-256 is checked
+before anything is built.
 
 Usage:
-  curl -L -o enterprise-attack-19.2.json \
-    https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-19.2.json
-  python scripts/build_attack_ref.py enterprise-attack-19.2.json
+  curl -L -o enterprise-attack-20.1.json \
+    https://raw.githubusercontent.com/mitre-attack/attack-stix-data/f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7/enterprise-attack/enterprise-attack-20.1.json
+  python scripts/build_attack_ref.py enterprise-attack-20.1.json
 """
-import json, sys
+import hashlib, json, sys
 from pathlib import Path
 
-src = sys.argv[1] if len(sys.argv) > 1 else "enterprise-attack-19.2.json"
-b = json.load(open(src)); objs = b["objects"]
+ATTACK_VERSION = "20.1"
+REPO = "mitre-attack/attack-stix-data"
+TAG = "v20.1"
+TAG_COMMIT = "f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7"
+BUNDLE = "enterprise-attack/enterprise-attack-20.1.json"
+BUNDLE_SHA256 = "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5"
+
+src = sys.argv[1] if len(sys.argv) > 1 else "enterprise-attack-20.1.json"
+raw = Path(src).read_bytes()
+digest = hashlib.sha256(raw).hexdigest()
+if digest != BUNDLE_SHA256:
+    sys.exit(f"SHA-256 mismatch for {src}: got {digest}, expected {BUNDLE_SHA256}")
+b = json.loads(raw); objs = b["objects"]
 ext = lambda o: next((r["external_id"] for r in o.get("external_references", []) if r.get("source_name") == "mitre-attack"), None)
 live = lambda o: not o.get("revoked") and not o.get("x_mitre_deprecated")
 byid = {o["id"]: o for o in objs}
@@ -33,9 +47,12 @@ for r in objs:
                 if d in dc:
                     tech[r["target_ref"]]["data_components"].add(dc[d]["id"])
 coll = [o for o in objs if o["type"] == "x-mitre-collection"][0]
-out = {"attack_version": coll.get("x_mitre_version", "19.2"), "source": Path(src).name, "tactics": tac,
+if coll.get("x_mitre_version") != ATTACK_VERSION:
+    sys.exit(f"bundle reports ATT&CK {coll.get('x_mitre_version')}, expected {ATTACK_VERSION}")
+out = {"attack_version": ATTACK_VERSION, "source": f"{REPO} {BUNDLE} (tag {TAG}, commit {TAG_COMMIT})",
+       "source_sha256": BUNDLE_SHA256, "tactics": tac,
        "data_components": sorted(dc.values(), key=lambda x: x["id"]),
        "techniques": sorted([dict(t, data_components=sorted(t["data_components"])) for t in tech.values()], key=lambda x: x["id"])}
-dst = Path(__file__).resolve().parent.parent / "data" / "reference" / "attack_ref_v19_2.json"
+dst = Path(__file__).resolve().parent.parent / "data" / "reference" / "attack_ref_v20_1.json"
 json.dump(out, open(dst, "w"), indent=0)
-print(f"wrote {dst}: {len(tac)} tactics, {len(out['techniques'])} techniques, {len(dc)} data components")
+print(f"wrote data/reference/{dst.name}: {len(tac)} tactics, {len(out['techniques'])} techniques, {len(dc)} data components")

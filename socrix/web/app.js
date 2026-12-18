@@ -29,7 +29,7 @@ const TRUST = [
   ["Privacy", "Analyst identities pseudonymised (keyed HMAC-SHA256); fully offline, with no external services or AI."],
   ["Accessibility", "WCAG 2 A/AA with 0 automated (axe-core) violations, light and dark."],
   ["Security-tested", "Injection and path-traversal attempts rejected; read-only API."],
-  ["Standards", "MITRE ATT&CK Enterprise v19.2 (15 tactics); 12 indicators across 7 capability areas; 61 automated tests."],
+  ["Standards", "MITRE ATT&CK Enterprise v20.1 (15 tactics); 12 indicators across 7 capability areas; 61 automated tests."],
 ];
 const TRUST_SRC = "Source: SOCRIX validation log, 29 Sep 2026";
 
@@ -155,7 +155,7 @@ function renderFooter() {
     <div><h2 id="f2">Team</h2><ul><li>${esc(SITE.team)}</li>${SITE.teamId ? `<li>Team ID ${esc(SITE.teamId)}</li>` : ""}
       <li>${esc(SITE.institution)}</li><li>${esc(SITE.event)}</li></ul></div>
     <div><h2 id="f3">Data &amp; method</h2><ul><li>${esc(SITE.data)}</li>
-      <li>MITRE ATT&amp;CK Enterprise v${esc(m ? m.attack : "19.2")}</li>
+      <li>MITRE ATT&amp;CK Enterprise v${esc(m ? m.attack : "20.1")}</li>
       <li>Engine ${esc(m ? m.engine : "–")} · catalogue ${esc(m ? m.catalogue_version : "–")}</li>
       <li>Data as of ${esc(m ? fmtPeriod(m.latest) : "–")}</li></ul></div></div>
     <p class="bottom">© 2026 ${esc(SITE.team)} · ${esc(SITE.disclosure)}</p></div>`;

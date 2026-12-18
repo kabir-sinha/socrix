@@ -47,8 +47,10 @@ def test_review_pack_split(built):
     assert len({i["alert_id"] for i in p["items"]}) == 20
 
 
-def test_attack_v19_tactics(built):
+def test_attack_v20_1_reference(built):
     from socrix import attack
+    assert attack.version() == "20.1"
+    assert attack.ref()["source_sha256"] == "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5"
     names = attack.tactic_names()
     assert names["TA0005"] == "Stealth" and "TA0112" in names and len(names) == 15
     assert attack.tactics_for("T1566.001") == attack.tactics_for("T1566")   # sub-technique falls back to base

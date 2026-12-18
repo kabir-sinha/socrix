@@ -73,7 +73,7 @@ Never use real CSE or employer SOC data.
 
 ```
 socrix/            engine, API, CLI and offline dashboard
-data/reference/    MITRE ATT&CK Enterprise v19.2 reference
+data/reference/    MITRE ATT&CK Enterprise v20.1 reference
 scripts/           robustness, detection-limit and UI checks
 tests/             automated tests
 docs/              architecture, validation, screenshots

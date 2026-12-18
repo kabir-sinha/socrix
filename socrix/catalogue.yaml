@@ -102,7 +102,7 @@ NS-02:
   track: peer+policy
   brief: "NS(ii), NS(vi), UC(vi)"
   sample_cases: false
-  template: "{k} of {n} ATT&CK v19.2 tactics that comparable peers observe are absent here"
+  template: "{k} of {n} ATT&CK v20.1 tactics that comparable peers observe are absent here"
 NS-03:
   rate: true
   name: Cases closed with no workflow records

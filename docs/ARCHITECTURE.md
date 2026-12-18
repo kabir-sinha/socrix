@@ -17,7 +17,7 @@ This gives SOCRIX five rules:
 | B1 Intake | `intake.py`, `schema.py` | SHA-256 receipt per file; vendor dialect → canonical; validation with a reason per rejected row; nothing silently dropped (submitted = loaded + rejected, tested); referential integrity (orphans → reject log); HMAC-SHA256 pseudonyms (stable within a CSE, unlinkable across CSEs) |
 | B2 Evidence store | DuckDB (`data/socrix.duckdb`) | Lineage columns on every row (`submission_id`, `source_file`, `source_row`); UTC everywhere |
 | B3 Indicators | `indicators.py`, `catalogue.yaml` | 12 indicators, each with direction, unit, minimum n, track (peer / peer+policy) and brief reference |
-| B4 Reference | `attack.py`, `data/reference/` | ATT&CK Enterprise v19.2: 15 tactics (incl. TA0005 Stealth, TA0112 Defense Impairment); technique → tactics; sub-technique falls back to base |
+| B4 Reference | `attack.py`, `data/reference/` | ATT&CK Enterprise v20.1 (bundle SHA-256 `539a843a…b910b5`, pinned in `scripts/build_attack_ref.py`): 15 tactics (incl. TA0005 Stealth, TA0112 Defense Impairment); technique → tactics; sub-technique falls back to base |
 | B5 Scoring | `scoring.py`, `stats.py` | See §3 |
 | B6 Uncertainty | `scoring.rank_stability` | Dirichlet(1) weights × p ∈ {1,2,3,6} → rank range, P(rank 1), P(top 3) |
 | B7 Explanations | `prioritise.explain` | Fixed templates: count, conservative rate, peer median, modified z, baseline, policy rule |

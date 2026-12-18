@@ -1,6 +1,7 @@
-"""Offline MITRE ATT&CK v19.2 reference (distilled from MITRE's STIX 2.1 bundle).
+"""Offline MITRE ATT&CK v20.1 reference (distilled from MITRE's STIX 2.1 bundle).
 
-Built by scripts/build_attack_ref.py from mitre-attack/attack-stix-data enterprise-attack-19.2.json.
+Built by scripts/build_attack_ref.py from mitre-attack/attack-stix-data enterprise-attack-20.1.json
+(tag v20.1, SHA-256 checked).
 Uses the v18+ data model: technique <- detects - Detection Strategy -> Analytics -> Data Components.
 """
 from __future__ import annotations

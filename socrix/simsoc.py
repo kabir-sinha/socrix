@@ -56,7 +56,7 @@ TIERS = ["L2", "IR", "CISO"]
 
 
 def _technique_pool(rng: random.Random) -> list[str]:
-    """Pick ~3 real techniques per commonly-observed ATT&CK v19.2 tactic."""
+    """Pick ~3 real techniques per commonly-observed ATT&CK v20.1 tactic."""
     wanted = ["TA0001", "TA0002", "TA0003", "TA0004", "TA0005", "TA0006", "TA0007", "TA0008", "TA0011", "TA0010", "TA0040"]
     pool = []
     techs = attack.ref()["techniques"]

@@ -1,6 +1,7 @@
 {
-"attack_version": "19.2",
-"source": "mitre-attack/attack-stix-data enterprise-attack-19.2.json",
+"attack_version": "20.1",
+"source": "mitre-attack/attack-stix-data enterprise-attack/enterprise-attack-20.1.json (tag v20.1, commit f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7)",
+"source_sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
 "tactics": [
 {
 "id": "TA0043",
@@ -8837,6 +8838,14 @@
 ]
 },
 {
+"id": "T1608.007",
+"name": "AI Result Poisoning",
+"tactics": [
+"TA0042"
+],
+"data_components": []
+},
+{
 "id": "T1609",
 "name": "Container Administration Command",
 "tactics": [
@@ -9440,6 +9449,14 @@
 ]
 },
 {
+"id": "T1685.007",
+"name": "Impair Autonomous Defenses",
+"tactics": [
+"TA0112"
+],
+"data_components": []
+},
+{
 "id": "T1686",
 "name": "Disable or Modify System Firewall",
 "tactics": [
@@ -9544,6 +9561,77 @@
 "data_components": [
 "DC0032",
 "DC0064"
+]
+},
+{
+"id": "T1696",
+"name": "Anti-Automation Evasion",
+"tactics": [
+"TA0005"
+],
+"data_components": []
+},
+{
+"id": "T1696.001",
+"name": "Automate CAPTCHA Completion",
+"tactics": [
+"TA0005"
+],
+"data_components": []
+},
+{
+"id": "T1696.002",
+"name": "Avoid CAPTCHA",
+"tactics": [
+"TA0005"
+],
+"data_components": []
+},
+{
+"id": "T1697",
+"name": "Steal Application Specific Passwords",
+"tactics": [
+"TA0006"
+],
+"data_components": [
+"DC0002",
+"DC0010",
+"DC0038",
+"DC0067"
+]
+},
+{
+"id": "T1698",
+"name": "Indirect Prompt Injection",
+"tactics": [
+"TA0002"
+],
+"data_components": [
+"DC0038"
+]
+},
+{
+"id": "T1699",
+"name": "Direct Prompt Injection",
+"tactics": [
+"TA0002"
+],
+"data_components": [
+"DC0038"
+]
+},
+{
+"id": "T1700",
+"name": "AI-Enabled Exfiltration",
+"tactics": [
+"TA0010"
+],
+"data_components": [
+"DC0029",
+"DC0032",
+"DC0038",
+"DC0055",
+"DC0082"
 ]
 }
 ]

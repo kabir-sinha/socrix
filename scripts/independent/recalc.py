@@ -25,7 +25,7 @@ receipts = q("select entity_id, period, file, rows from receipts")
 rejects = q("select entity_id, period, file from rejects")
 profiles = q("select entity_id, period, sector, size_band from profiles")
 cat = yaml.safe_load(open(os.path.join(ROOT, 'socrix', 'catalogue.yaml')))
-att = json.load(open(D + 'reference/attack_ref_v19_2.json'))
+att = json.load(open(D + 'reference/attack_ref_v20_1.json'))
 tech2tac = {t['id']: set(t['tactics']) for t in att['techniques']}
 
 def tactics_of(tid):
