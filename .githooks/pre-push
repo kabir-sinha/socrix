@@ -1,0 +1,4 @@
+#!/bin/sh
+# Check every outgoing commit and tag: one identity, +0000 offsets, clean messages and
+# content. git passes "<local ref> <local sha> <remote ref> <remote sha>" on stdin.
+exec "$(git rev-parse --show-toplevel)/.githooks/run-guard" pre-push "$@"

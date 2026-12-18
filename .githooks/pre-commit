@@ -1,0 +1,3 @@
+#!/bin/sh
+# Block personal data and private terms in staged content.
+exec "$(git rev-parse --show-toplevel)/.githooks/run-guard" staged

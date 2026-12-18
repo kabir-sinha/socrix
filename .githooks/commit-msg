@@ -1,0 +1,3 @@
+#!/bin/sh
+# Block personal data, private terms and subjects that are not Conventional Commits.
+exec "$(git rev-parse --show-toplevel)/.githooks/run-guard" commit-msg "$1"

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run scripts/privacy_guard.py with Python 3.12 or newer. Order: $SOCRIX_GUARD_PYTHON,
+# the repository .venv, then python3.15 ... python3.12 and python3 on PATH.
+root=$(git rev-parse --show-toplevel) || exit 2
+for py in "$SOCRIX_GUARD_PYTHON" "$root/.venv/bin/python" python3.15 python3.14 python3.13 python3.12 python3; do
+  [ -n "$py" ] || continue
+  command -v "$py" >/dev/null 2>&1 || [ -x "$py" ] || continue
+  if "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null; then
+    exec "$py" "$root/scripts/privacy_guard.py" "$@"
+  fi
+done
+echo "privacy-guard: blocked. No Python 3.12 or newer found; set SOCRIX_GUARD_PYTHON." >&2
+exit 2
