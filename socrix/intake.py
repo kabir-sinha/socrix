@@ -1,10 +1,11 @@
 """B1 Intake & validation + B2 canonical evidence store (DuckDB).
 
 For every submission file: SHA-256 receipt -> dialect mapping -> validation -> reject log
-(nothing silently dropped) -> keyed pseudonymisation of people -> load with lineage columns.
+(nothing silently dropped) -> keyed pseudonymisation of people -> note redaction -> entity-scoped IDs
+-> load with lineage columns.
 """
 from __future__ import annotations
-import hashlib, hmac, json
+import hashlib, hmac, json, re
 from datetime import datetime, timezone
 from pathlib import Path
 import duckdb
@@ -12,6 +13,7 @@ import pandas as pd
 from . import config as C
 from . import schema as S
 from .audit import audit
+from .files import safe_unlink
 
 
 def sha256(path: Path) -> str:
@@ -27,6 +29,51 @@ def pseudonym(entity: str, value) -> str | None:
     if value is None or (isinstance(value, float) and pd.isna(value)) or value == "":
         return None
     return "p_" + hmac.new(C.PSEUDONYM_KEY, f"{entity}:{value}".encode(), hashlib.sha256).hexdigest()[:12]
+
+
+def qualify(entity: str, value) -> str:
+    """Entity-scoped ID: kept as submitted when it already starts with "<entity>-", else "<entity>:<id>".
+    IDs from two CSEs can then never meet; any remaining clash is rejected as a duplicate."""
+    v = str(value)
+    return v if v.startswith(f"{entity}-") else f"{entity}:{v}"
+
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
+_DOMAIN_USER = re.compile(r"(?<![\w\\])[A-Za-z][\w.-]*\\[\w.$-]+")
+# "user: x" / "login=x" take any token; "admin x" (space only) takes tokens that look like IDs (digit or . _ $ -),
+# so ordinary prose such as "user confirmed" is left alone.
+_LABELLED_USER = re.compile(r"(?i)\b(user(?:name)?|account|login|admin)(\s*[:=]\s*)(?!\[)([\w.$-]+)")
+_SPACED_USER = re.compile(r"(?i)\b(user(?:name)?|account|login|admin)(\s+)(?!\[)([A-Za-z]*[\d._$-][\w.$-]*)")
+
+
+def redact_note(text, names=()) -> str | None:
+    """Remove e-mail addresses, IPv4 addresses, DOMAIN\\user names, labelled user names ("user: x", "admin x")
+    and the submission's own analyst and actor names from free-text case notes."""
+    if text is None or (isinstance(text, float) and pd.isna(text)):
+        return None
+    t = _EMAIL.sub("[email]", str(text))
+    t = _IPV4.sub("[ipv4]", t)
+    t = _DOMAIN_USER.sub("[user]", t)
+    for rx in (_LABELLED_USER, _SPACED_USER):
+        t = rx.sub(lambda m: m.group(1) + m.group(2) + "[user]", t)
+    for n in sorted({str(n) for n in names if n is not None and str(n).strip()}, key=len, reverse=True):
+        t = re.sub(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", "[user]", t)
+    return t
+
+
+def _names(ent_dir: Path, dialect: str) -> set[str]:
+    """Analyst and actor names as submitted (before pseudonymisation), used to redact notes."""
+    names = set()
+    if (ent_dir / "alerts.csv").exists():
+        a = _map_alerts(_read(ent_dir / "alerts.csv"), dialect)
+        if "analyst" in a:
+            names |= set(a.analyst.dropna().astype(str))
+    if (ent_dir / "workflow.csv").exists():
+        w = _read(ent_dir / "workflow.csv")
+        if "actor" in w:
+            names |= set(w.actor.dropna().astype(str))
+    return {n for n in names if n.strip()}
 
 
 def _read(path: Path) -> pd.DataFrame:
@@ -62,6 +109,9 @@ def _validate(table: str, df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]
         df[tcol] = parsed
     if table == "alerts":
         df.loc[(df.reject_reason == "") & ~df.severity.isin(S.SEVERITIES), "reject_reason"] = "invalid_severity"
+        if "disposition" in df:
+            disp = df.disposition.fillna("").astype(str).str.strip()
+            df.loc[(df.reject_reason == "") & (disp != "") & ~disp.isin(S.DISPOSITIONS), "reject_reason"] = "invalid_disposition"
         order = df.closed_ts.notna() & df.created_ts.notna() & (df.closed_ts < df.created_ts)
         df.loc[order & (df.reject_reason == ""), "reject_reason"] = "closed_before_created"
         dup = df.alert_id.duplicated(keep="first")
@@ -101,7 +151,7 @@ def _check_key(sub_dir: Path) -> None:
 def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
     _check_key(sub_dir)
     if db_path.exists():
-        db_path.unlink()
+        safe_unlink(db_path)
     con = duckdb.connect(str(db_path)); con.execute("SET TimeZone='UTC'")
     frames = {t: [] for t in S.CANONICAL}
     receipts, rejects, profiles = [], [], []
@@ -112,6 +162,7 @@ def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
             entity = profile["entity_id"]
             submission_id = f"{entity}:{period}"
             profiles.append(dict(profile, period=period))
+            names = _names(ent_dir, profile.get("dialect", "canonical"))
             files = {"alerts": "alerts.csv", "cases": "cases.json", "workflow": "workflow.csv",
                      "escalations": "escalations.csv", "assets": "assets.csv"}
             for table, fname in files.items():
@@ -130,13 +181,33 @@ def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
                     rejects.append(dict(submission_id=submission_id, entity_id=entity, period=period, file=fname,
                                         source_row=int(r.source_row), reason=r.reject_reason))
                 valid = valid.assign(entity_id=entity, period=period, submission_id=submission_id, source_file=fname)
+                for col in ("alert_id", "case_id"):
+                    if col in valid.columns:
+                        valid[col] = [qualify(entity, v) for v in valid[col]]
                 if table == "alerts":
                     valid["analyst"] = [pseudonym(entity, v) for v in valid.analyst]
                 if table == "workflow":
                     valid["actor"] = [pseudonym(entity, v) for v in valid.actor]
+                if table == "cases" and "note" in valid.columns:
+                    valid["note"] = [redact_note(v, names) for v in valid.note]
                 frames[table].append(valid)
+    def drop_dups(df, col, reason, fname):
+        """IDs must be unique across the whole store: later duplicates go to the reject log."""
+        dup = df[col].duplicated(keep="first")
+        for r in df[dup].itertuples():
+            rejects.append(dict(submission_id=r.submission_id, entity_id=r.entity_id, period=r.period, file=fname,
+                                source_row=int(r.source_row), reason=reason))
+        return df[~dup].reset_index(drop=True)
+
     for t, fr in frames.items():
-        df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=S.CANONICAL[t])
+        # a table with no file anywhere still gets its lineage columns (the integrity checks below read them)
+        lineage = [c for c in ("entity_id", "period", "submission_id", "source_file", "source_row") if c not in S.CANONICAL[t]]
+        df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=S.CANONICAL[t] + lineage)
+        if t == "alerts" and len(df):
+            df = drop_dups(df, "alert_id", "duplicate_alert_id", "alerts.csv")
+        if t == "cases" and len(df):
+            df = drop_dups(df, "case_id", "duplicate_case_id", "cases.json")
+            df = drop_dups(df, "alert_id", "duplicate_case_for_alert", "cases.json")
         for c in [c for c in df.columns if c.endswith("_ts") or c == "ts"]:
             df[c] = pd.to_datetime(df[c], utc=True)
         con.register("tmp", df)

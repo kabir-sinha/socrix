@@ -93,13 +93,23 @@ def csp_meta(html: str) -> str:
     return f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
 
 
-def export_static(out: Path, evidence_rows: int = 25) -> Path:
-    """Self-contained HTML report: dashboard + embedded data for every drill-down level (evidence truncated)."""
+def strip_notes(o):
+    """Drop free-text case notes (key "note") from report data."""
+    if isinstance(o, dict):
+        return {k: strip_notes(v) for k, v in o.items() if k != "note"}
+    if isinstance(o, list):
+        return [strip_notes(v) for v in o]
+    return o
+
+
+def export_static(out: Path, evidence_rows: int = 25, include_notes: bool = False) -> Path:
+    """Self-contained HTML report: dashboard + embedded data for every drill-down level (evidence truncated).
+    Case notes are left out unless include_notes is set (they are redacted at intake either way)."""
     from . import api
     from .audit import audit
     r = api.results()
     data = {"/api/overview": api.overview(), "/api/meta": api.meta(), "/api/rejects": api.rejects(),
-            "/api/audit/verify": api.audit_verify()}
+            "/api/audit/verify": api.audit_verify(), "/api/facts": api.facts()}
     try:
         data["/api/benchmark"] = api.benchmark()
     except Exception:
@@ -126,18 +136,18 @@ def export_static(out: Path, evidence_rows: int = 25) -> Path:
                  lambda m: 'url("data:font/woff2;base64,' + base64.b64encode((web / "fonts" / m.group(1)).read_bytes()).decode() + '")',
                  (web / "style.css").read_text())
     html = html.replace("<!--SOCRIX_STATIC_CSS-->", f"<style>{css}</style>")
-    payload = embed_json(data)
+    payload = embed_json(data if include_notes else strip_notes(data))
     html = html.replace("<!--SOCRIX_STATIC_DATA-->", f"<script>window.SOCRIX_DATA={payload};</script>")
     html = html.replace('<script src="static/app.js"></script>', "")
     html = html.replace("<!--SOCRIX_STATIC_JS-->", f"<script>{(web / 'app.js').read_text()}</script>")
     html = html.replace("<head>\n", "<head>\n" + csp_meta(html) + '\n<meta name="referrer" content="no-referrer">\n', 1)
     atomic_write_text(out, html)
-    audit("static_export", dict(file=out.name, bytes=len(html), cases=len(alert_ids)))
+    audit("static_export", dict(file=out.name, bytes=len(html), cases=len(alert_ids), notes=include_notes))
     return out
 
 
 def _export(a):
-    p = export_static(Path(a.out))
+    p = export_static(Path(a.out), include_notes=a.include_notes)
     print(f"Static report written: {p} ({p.stat().st_size / 1e6:.1f} MB) — open it in any browser, no server needed")
 
 
@@ -156,7 +166,9 @@ def main(argv=None):
     sub.add_parser("bench").set_defaults(fn=_bench)
     sub.add_parser("verify").set_defaults(fn=_verify)
     p = sub.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8157); p.set_defaults(fn=_serve)
-    p = sub.add_parser("export"); p.add_argument("--out", default=str(C.DATA / "socrix_report.html")); p.set_defaults(fn=_export)
+    p = sub.add_parser("export"); p.add_argument("--out", default=str(C.DATA / "socrix_report.html"))
+    p.add_argument("--include-notes", action="store_true", help="embed the (redacted) case notes in the report")
+    p.set_defaults(fn=_export)
     a = ap.parse_args(argv)
     a.fn(a)
 

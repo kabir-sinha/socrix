@@ -198,6 +198,8 @@ def evidence(e: str, i: str, period: str | None = None, offset: int = Query(0, g
                                   round(date_diff('second', a.created_ts, a.closed_ts) / 60.0, 1) AS minutes_to_close,
                                   c.case_id, c.note, c.root_cause_code
                                   FROM alerts a LEFT JOIN cases c USING (alert_id) WHERE a.alert_id IN ({q}) ORDER BY a.alert_id""", ids)
+            if i == "WL-01":                     # workload evidence names the analyst by period rank, as the distribution does
+                rows = [r | {"analyst": "A1"} for r in rows]
         else:                                    # asset / tactic / row-number evidence
             rows = [dict(item=v) for v in ids]
     finally:
@@ -297,6 +299,12 @@ def benchmark():
 def rejects(entity: str | None = None):
     r = results()["rejects_summary"]
     return [x for x in r if entity is None or x["entity_id"] == entity]
+
+
+@app.get("/api/facts")
+def facts():
+    """Measured facts behind the dashboard's trust list (socrix/facts.json; README and docs quote the same values)."""
+    return json.loads((Path(__file__).parent / "facts.json").read_text())
 
 
 @app.get("/api/audit/verify")

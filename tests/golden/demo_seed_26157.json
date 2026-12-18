@@ -1,0 +1,3699 @@
+{
+ "benchmark": {
+  "clean_entity_false_positives": 0,
+  "detected": 34,
+  "false_positives": 0,
+  "fp_list": [],
+  "missed": 0,
+  "missed_list": [],
+  "planted": 34,
+  "related": 9
+ },
+ "counts": {
+  "alerts": 41153,
+  "assets": 30720,
+  "cases": 41153,
+  "escalations": 407,
+  "profiles": 48,
+  "receipts": 240,
+  "rejects": 1647,
+  "workflow": 165574
+ },
+ "entities": {
+  "BFS-01": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 13.647986,
+    "Investigation": 3.015535,
+    "Operational Discipline": 7.077453,
+    "Security Operations": 3.823936,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [],
+   "indicators": {
+    "EG-01": {
+     "concern": 4.786863,
+     "k": 16,
+     "median": 0.03597,
+     "modz": 0.33508,
+     "n": 237,
+     "status": "assessed",
+     "value": 0.041979
+    },
+    "EG-02": {
+     "concern": -0.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": -0.0,
+     "n": 237,
+     "status": "assessed",
+     "value": 2.120574
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.006855,
+     "modz": -0.060557,
+     "n": 9,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 7.077453,
+     "k": 28,
+     "median": 0.018843,
+     "modz": 0.495422,
+     "n": 864,
+     "status": "assessed",
+     "value": 0.022515
+    },
+    "EG-05": {
+     "concern": 13.647986,
+     "k": 6,
+     "median": 0.070474,
+     "modz": 0.955359,
+     "n": 19,
+     "status": "assessed",
+     "value": 0.153642
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 36,
+     "median": 0.048577,
+     "modz": -0.468433,
+     "n": 677,
+     "status": "assessed",
+     "value": 0.038655
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 864,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 4.817857,
+     "k": 237,
+     "median": 6.175,
+     "modz": 0.33725,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.925
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 864,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.689655,
+     "modz": -0.130937,
+     "n": 864,
+     "status": "assessed",
+     "value": 3.592593
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0,
+   "rank_max": 13,
+   "rank_min": 13,
+   "review_pack": [
+    [
+     "BFS-01-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00253",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00384",
+     "random-control"
+    ],
+    [
+     "BFS-01-2026-08-AL00503",
+     "random-control"
+    ]
+   ],
+   "sai": 7.522704,
+   "trend": [
+    [
+     "2026-06",
+     0.927736,
+     0
+    ],
+    [
+     "2026-07",
+     5.189124,
+     0
+    ],
+    [
+     "2026-08",
+     7.522704,
+     0
+    ]
+   ]
+  },
+  "BFS-02": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.601561,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 2.138908,
+    "Operational Discipline": 100.0,
+    "Security Operations": 7.656218,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "EG-04"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 3.395305,
+     "k": 17,
+     "median": 0.03597,
+     "modz": 0.237671,
+     "n": 268,
+     "status": "assessed",
+     "value": 0.039978
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": -0.260427,
+     "n": 268,
+     "status": "assessed",
+     "value": 2.139879
+    },
+    "EG-03": {
+     "concern": 2.601561,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.182109,
+     "n": 5,
+     "status": "assessed",
+     "value": 0.036223
+    },
+    "EG-04": {
+     "concern": 100.0,
+     "k": 475,
+     "median": 0.018843,
+     "modz": 65.102402,
+     "n": 889,
+     "status": "assessed",
+     "value": 0.50144
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 3,
+     "median": 0.108973,
+     "modz": -0.464765,
+     "n": 18,
+     "status": "assessed",
+     "value": 0.058365
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 31,
+     "median": 0.048577,
+     "modz": -1.217451,
+     "n": 716,
+     "status": "assessed",
+     "value": 0.030667
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 889,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 9.635714,
+     "k": 227,
+     "median": 6.175,
+     "modz": 0.6745,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.675
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 889,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 1.4313,
+     "k": 0,
+     "median": 3.615385,
+     "modz": 0.100191,
+     "n": 889,
+     "status": "assessed",
+     "value": 3.689655
+    }
+   },
+   "p_rank1": 0.213,
+   "p_top3": 0.4655,
+   "rank_max": 5,
+   "rank_min": 3,
+   "review_pack": [
+    [
+     "BFS-02-2026-08-AL00850",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00827",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00025",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00567",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00660",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00605",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00071",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00494",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00778",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00431",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00271",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00503",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00430",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00319",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00505",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00663",
+     "targeted:EG-04"
+    ],
+    [
+     "BFS-02-2026-08-AL00123",
+     "random-control"
+    ],
+    [
+     "BFS-02-2026-08-AL00316",
+     "random-control"
+    ],
+    [
+     "BFS-02-2026-08-AL00099",
+     "random-control"
+    ],
+    [
+     "BFS-02-2026-08-AL00255",
+     "random-control"
+    ]
+   ],
+   "sai": 52.284092,
+   "trend": [
+    [
+     "2026-06",
+     52.336226,
+     1
+    ],
+    [
+     "2026-07",
+     52.276062,
+     1
+    ],
+    [
+     "2026-08",
+     52.284092,
+     1
+    ]
+   ]
+  },
+  "BFS-03": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.476843,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 0.0,
+    "Operational Discipline": 0.0,
+    "Security Operations": 0.0,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 13,
+     "median": 0.039978,
+     "modz": -0.500711,
+     "n": 249,
+     "status": "assessed",
+     "value": 0.030761
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": -0.748929,
+     "n": 249,
+     "status": "assessed",
+     "value": 2.176091
+    },
+    "EG-03": {
+     "concern": 2.476843,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.173379,
+     "n": 13,
+     "status": "assessed",
+     "value": 0.01371
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 25,
+     "median": 0.022515,
+     "modz": -0.577533,
+     "n": 932,
+     "status": "assessed",
+     "value": 0.018234
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 1,
+     "median": 0.108973,
+     "modz": -0.847256,
+     "n": 16,
+     "status": "assessed",
+     "value": 0.011119
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 46,
+     "median": 0.048577,
+     "modz": -0.098911,
+     "n": 747,
+     "status": "assessed",
+     "value": 0.046482
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 932,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 250,
+     "median": 5.925,
+     "modz": -0.438425,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.25
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 932,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.689655,
+     "modz": -0.255845,
+     "n": 932,
+     "status": "assessed",
+     "value": 3.5
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0,
+   "rank_max": 16,
+   "rank_min": 16,
+   "review_pack": [
+    [
+     "BFS-03-2026-08-AL00907",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "BFS-03-2026-08-AL00253",
+     "random-control"
+    ]
+   ],
+   "sai": 1.294789,
+   "trend": [
+    [
+     "2026-06",
+     3.644559,
+     0
+    ],
+    [
+     "2026-07",
+     2.829142,
+     0
+    ],
+    [
+     "2026-08",
+     1.294789,
+     0
+    ]
+   ]
+  },
+  "BFS-04": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 5.453842,
+    "Operational Discipline": 10.495773,
+    "Security Operations": 1.176596,
+    "Threat Detection": 59.527539
+   },
+   "coverage": 7,
+   "findings": [
+    "NS-02"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 8.637197,
+     "k": 18,
+     "median": 0.03597,
+     "modz": 0.604604,
+     "n": 247,
+     "status": "assessed",
+     "value": 0.04659
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": -0.174898,
+     "n": 247,
+     "status": "assessed",
+     "value": 2.133539
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.006855,
+     "modz": -0.060557,
+     "n": 9,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 10.495773,
+     "k": 31,
+     "median": 0.018843,
+     "modz": 0.734704,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.024289
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 3,
+     "median": 0.108973,
+     "modz": -0.464765,
+     "n": 18,
+     "status": "assessed",
+     "value": 0.058365
+    },
+    "EG-07": {
+     "concern": 1.655831,
+     "k": 46,
+     "median": 0.046482,
+     "modz": 0.115908,
+     "n": 715,
+     "status": "assessed",
+     "value": 0.048577
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 75.0,
+     "k": 2,
+     "median": 0.0,
+     "modz": 2.698,
+     "n": 11,
+     "status": "assessed",
+     "value": 2.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 256,
+     "median": 5.925,
+     "modz": -0.640775,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.4
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 1.482418,
+     "k": 0,
+     "median": 3.615385,
+     "modz": 0.103769,
+     "n": 903,
+     "status": "assessed",
+     "value": 3.692308
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.005,
+   "rank_max": 11,
+   "rank_min": 9,
+   "review_pack": [
+    [
+     "BFS-04-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00253",
+     "random-control"
+    ],
+    [
+     "BFS-04-2026-08-AL00384",
+     "random-control"
+    ]
+   ],
+   "sai": 31.183275,
+   "trend": [
+    [
+     "2026-06",
+     31.118495,
+     1
+    ],
+    [
+     "2026-07",
+     31.445748,
+     1
+    ],
+    [
+     "2026-08",
+     31.183275,
+     1
+    ]
+   ]
+  },
+  "BFS-05": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.476843,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 62.999549,
+    "Operational Discipline": 0.0,
+    "Security Operations": 1.663463,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "EG-02"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 9,
+     "median": 0.039978,
+     "modz": -1.026154,
+     "n": 233,
+     "status": "assessed",
+     "value": 0.020452
+    },
+    "EG-02": {
+     "concern": 100.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": 18.109282,
+     "n": 233,
+     "status": "assessed",
+     "value": 0.778151
+    },
+    "EG-03": {
+     "concern": 2.476843,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.173379,
+     "n": 13,
+     "status": "assessed",
+     "value": 0.01371
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 25,
+     "median": 0.022515,
+     "modz": -0.495422,
+     "n": 902,
+     "status": "assessed",
+     "value": 0.018843
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 3,
+     "median": 0.108973,
+     "modz": -0.322751,
+     "n": 15,
+     "status": "assessed",
+     "value": 0.070474
+    },
+    "EG-07": {
+     "concern": 5.501557,
+     "k": 50,
+     "median": 0.046482,
+     "modz": 0.385109,
+     "n": 715,
+     "status": "assessed",
+     "value": 0.053444
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 902,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 247,
+     "median": 5.925,
+     "modz": -0.33725,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.175
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 902,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 2.095832,
+     "k": 0,
+     "median": 3.615385,
+     "modz": 0.146708,
+     "n": 902,
+     "status": "assessed",
+     "value": 3.724138
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0,
+   "rank_max": 10,
+   "rank_min": 9,
+   "review_pack": [
+    [
+     "BFS-05-2026-08-AL00043",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00055",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00732",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00290",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00414",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00592",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00056",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00058",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00636",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00050",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00418",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00664",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00760",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00034",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00328",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00753",
+     "targeted:EG-02"
+    ],
+    [
+     "BFS-05-2026-08-AL00259",
+     "random-control"
+    ],
+    [
+     "BFS-05-2026-08-AL00392",
+     "random-control"
+    ],
+    [
+     "BFS-05-2026-08-AL00513",
+     "random-control"
+    ],
+    [
+     "BFS-05-2026-08-AL00694",
+     "random-control"
+    ]
+   ],
+   "sai": 32.934385,
+   "trend": [
+    [
+     "2026-06",
+     2.607854,
+     0
+    ],
+    [
+     "2026-07",
+     2.722784,
+     0
+    ],
+    [
+     "2026-08",
+     32.934385,
+     1
+    ]
+   ]
+  },
+  "BFS-06": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": null,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 5.613428,
+    "Investigation": 9.857315,
+    "Operational Discipline": 0.0,
+    "Security Operations": 62.712546,
+    "Threat Detection": 79.370053
+   },
+   "coverage": 6,
+   "findings": [
+    "NS-01",
+    "NS-05"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 6,
+     "median": 0.039978,
+     "modz": -0.655838,
+     "n": 122,
+     "status": "assessed",
+     "value": 0.022732
+    },
+    "EG-02": {
+     "concern": -0.0,
+     "k": 0,
+     "median": 2.120574,
+     "modz": -0.0,
+     "n": 122,
+     "status": "assessed",
+     "value": 2.120574
+    },
+    "EG-03": {
+     "concern": null,
+     "k": 0,
+     "median": null,
+     "modz": null,
+     "n": 2,
+     "status": "insufficient evidence",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 10,
+     "median": 0.022515,
+     "modz": -0.593537,
+     "n": 351,
+     "status": "assessed",
+     "value": 0.015547
+    },
+    "EG-05": {
+     "concern": 5.613428,
+     "k": 4,
+     "median": 0.070474,
+     "modz": 0.39294,
+     "n": 15,
+     "status": "assessed",
+     "value": 0.108973
+    },
+    "EG-07": {
+     "concern": 15.647512,
+     "k": 27,
+     "median": 0.046482,
+     "modz": 1.095326,
+     "n": 281,
+     "status": "assessed",
+     "value": 0.066877
+    },
+    "NS-01": {
+     "concern": 100.0,
+     "k": 7,
+     "median": 0.0,
+     "modz": 3.357865,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.087453
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 351,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 79.012857,
+     "k": 83,
+     "median": 6.175,
+     "modz": 5.5309,
+     "n": 40,
+     "status": "assessed",
+     "value": 2.075
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 351,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.689655,
+     "modz": -1.942095,
+     "n": 351,
+     "status": "assessed",
+     "value": 2.25
+    }
+   },
+   "p_rank1": 0.118,
+   "p_top3": 0.497,
+   "rank_max": 5,
+   "rank_min": 2,
+   "review_pack": [
+    [
+     "BFS-06-2026-08-AL00011",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00297",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00341",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00312",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00029",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00259",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00224",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00138",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00264",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00223",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00166",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00266",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00342",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00060",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00156",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00048",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00126",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00192",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00251",
+     "random-control"
+    ],
+    [
+     "BFS-06-2026-08-AL00340",
+     "random-control"
+    ]
+   ],
+   "sai": 49.950497,
+   "trend": [
+    [
+     "2026-06",
+     48.968257,
+     2
+    ],
+    [
+     "2026-07",
+     43.082937,
+     2
+    ],
+    [
+     "2026-08",
+     49.950497,
+     2
+    ]
+   ]
+  },
+  "BFS-07": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 6.967949,
+    "Investigation": 79.37008,
+    "Operational Discipline": 0.0,
+    "Security Operations": 0.0,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "EG-01",
+    "EG-07"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 100.0,
+     "k": 87,
+     "median": 0.03597,
+     "modz": 15.273031,
+     "n": 235,
+     "status": "assessed",
+     "value": 0.311026
+    },
+    "EG-02": {
+     "concern": 1.277807,
+     "k": 0,
+     "median": 2.120574,
+     "modz": 0.089447,
+     "n": 235,
+     "status": "assessed",
+     "value": 2.113943
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.006855,
+     "modz": -0.060557,
+     "n": 9,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 16,
+     "median": 0.022515,
+     "modz": -1.473509,
+     "n": 861,
+     "status": "assessed",
+     "value": 0.01147
+    },
+    "EG-05": {
+     "concern": 6.967949,
+     "k": 5,
+     "median": 0.070474,
+     "modz": 0.487756,
+     "n": 20,
+     "status": "assessed",
+     "value": 0.11186
+    },
+    "EG-07": {
+     "concern": 100.0,
+     "k": 398,
+     "median": 0.046482,
+     "modz": 41.047123,
+     "n": 702,
+     "status": "assessed",
+     "value": 0.530031
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 861,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 253,
+     "median": 5.925,
+     "modz": -0.5396,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.325
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 861,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.689655,
+     "modz": -0.100191,
+     "n": 861,
+     "status": "assessed",
+     "value": 3.615385
+    }
+   },
+   "p_rank1": 0.0205,
+   "p_top3": 0.182,
+   "rank_max": 7,
+   "rank_min": 7,
+   "review_pack": [
+    [
+     "BFS-07-2026-08-AL00040",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00679",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00830",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00751",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00053",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00589",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00520",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00340",
+     "targeted:EG-01"
+    ],
+    [
+     "BFS-07-2026-08-AL00564",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00486",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00362",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00568",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00743",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00129",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00342",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00098",
+     "targeted:EG-07"
+    ],
+    [
+     "BFS-07-2026-08-AL00257",
+     "random-control"
+    ],
+    [
+     "BFS-07-2026-08-AL00391",
+     "random-control"
+    ],
+    [
+     "BFS-07-2026-08-AL00511",
+     "random-control"
+    ],
+    [
+     "BFS-07-2026-08-AL00694",
+     "random-control"
+    ]
+   ],
+   "sai": 41.500697,
+   "trend": [
+    [
+     "2026-06",
+     41.498815,
+     2
+    ],
+    [
+     "2026-07",
+     41.799163,
+     2
+    ],
+    [
+     "2026-08",
+     41.500697,
+     2
+    ]
+   ]
+  },
+  "BFS-08": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 17.217878,
+    "Investigation": 1.622417,
+    "Operational Discipline": 8.917319,
+    "Security Operations": 79.973109,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "WL-01"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 14,
+     "median": 0.039978,
+     "modz": -0.211096,
+     "n": 234,
+     "status": "assessed",
+     "value": 0.03597
+    },
+    "EG-02": {
+     "concern": 2.575426,
+     "k": 0,
+     "median": 2.120574,
+     "modz": 0.18028,
+     "n": 234,
+     "status": "assessed",
+     "value": 2.10721
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.006855,
+     "modz": -0.054027,
+     "n": 8,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 8.917319,
+     "k": 28,
+     "median": 0.018843,
+     "modz": 0.624212,
+     "n": 829,
+     "status": "assessed",
+     "value": 0.02347
+    },
+    "EG-05": {
+     "concern": 17.217878,
+     "k": 6,
+     "median": 0.070474,
+     "modz": 1.205251,
+     "n": 16,
+     "status": "assessed",
+     "value": 0.18481
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 32,
+     "median": 0.048577,
+     "modz": -0.971218,
+     "n": 665,
+     "status": "assessed",
+     "value": 0.034289
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 829,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 28.425357,
+     "k": 188,
+     "median": 6.175,
+     "modz": 1.989775,
+     "n": 40,
+     "status": "assessed",
+     "value": 4.7
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 829,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 100.0,
+     "k": 0,
+     "median": 3.615385,
+     "modz": 13.694079,
+     "n": 829,
+     "status": "assessed",
+     "value": 13.766667
+    }
+   },
+   "p_rank1": 0.0475,
+   "p_top3": 0.228,
+   "rank_max": 6,
+   "rank_min": 6,
+   "review_pack": [
+    [
+     "BFS-08-2026-08-AL00024",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00612",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00698",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00641",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00063",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00541",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00810",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00457",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00276",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00547",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00456",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00345",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00555",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00702",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00125",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00316",
+     "targeted:WL-01"
+    ],
+    [
+     "BFS-08-2026-08-AL00099",
+     "random-control"
+    ],
+    [
+     "BFS-08-2026-08-AL00256",
+     "random-control"
+    ],
+    [
+     "BFS-08-2026-08-AL00390",
+     "random-control"
+    ],
+    [
+     "BFS-08-2026-08-AL00511",
+     "random-control"
+    ]
+   ],
+   "sai": 41.964487,
+   "trend": [
+    [
+     "2026-06",
+     41.524111,
+     1
+    ],
+    [
+     "2026-07",
+     41.82228,
+     1
+    ],
+    [
+     "2026-08",
+     41.964487,
+     1
+    ]
+   ]
+  },
+  "PWR-01": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.52394,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 0.0,
+    "Operational Discipline": 0.0,
+    "Security Operations": 5.186674,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 9,
+     "median": 0.031659,
+     "modz": -0.717453,
+     "n": 242,
+     "status": "assessed",
+     "value": 0.019687
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.11059,
+     "modz": -0.352505,
+     "n": 242,
+     "status": "assessed",
+     "value": 2.136721
+    },
+    "EG-03": {
+     "concern": 2.52394,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.176676,
+     "n": 8,
+     "status": "assessed",
+     "value": 0.022417
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 26,
+     "median": 0.025439,
+     "modz": -0.693417,
+     "n": 890,
+     "status": "assessed",
+     "value": 0.020013
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 1,
+     "median": 0.132798,
+     "modz": -0.821391,
+     "n": 16,
+     "status": "assessed",
+     "value": 0.011119
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 34,
+     "median": 0.046801,
+     "modz": -1.162115,
+     "n": 739,
+     "status": "assessed",
+     "value": 0.033108
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": -0.0,
+     "n": 890,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 2.408929,
+     "k": 225,
+     "median": 5.75,
+     "modz": 0.168625,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.625
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 890,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 6.42381,
+     "k": 0,
+     "median": 3.666667,
+     "modz": 0.449667,
+     "n": 890,
+     "status": "assessed",
+     "value": 4.0
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0,
+   "rank_max": 14,
+   "rank_min": 14,
+   "review_pack": [
+    [
+     "PWR-01-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00253",
+     "random-control"
+    ],
+    [
+     "PWR-01-2026-08-AL00384",
+     "random-control"
+    ]
+   ],
+   "sai": 2.811758,
+   "trend": [
+    [
+     "2026-06",
+     3.650415,
+     0
+    ],
+    [
+     "2026-07",
+     0.401914,
+     0
+    ],
+    [
+     "2026-08",
+     2.811758,
+     0
+    ]
+   ]
+  },
+  "PWR-02": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 100.0,
+    "Incident Response": 21.194495,
+    "Investigation": 0.0,
+    "Operational Discipline": 15.934362,
+    "Security Operations": 0.0,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "NS-08"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 7,
+     "median": 0.031659,
+     "modz": -1.007349,
+     "n": 234,
+     "status": "assessed",
+     "value": 0.014564
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.11059,
+     "modz": -0.309585,
+     "n": 234,
+     "status": "assessed",
+     "value": 2.133539
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.022417,
+     "modz": -0.155333,
+     "n": 7,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 15.934362,
+     "k": 34,
+     "median": 0.022079,
+     "modz": 1.115405,
+     "n": 797,
+     "status": "assessed",
+     "value": 0.030686
+    },
+    "EG-05": {
+     "concern": 21.194495,
+     "k": 5,
+     "median": 0.03736,
+     "modz": 1.483615,
+     "n": 16,
+     "status": "assessed",
+     "value": 0.141644
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 30,
+     "median": 0.046801,
+     "modz": -1.14286,
+     "n": 646,
+     "status": "assessed",
+     "value": 0.032721
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 797,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 230,
+     "median": 5.7,
+     "modz": -0.06745,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.75
+    },
+    "NS-08": {
+     "concern": 100.0,
+     "k": 88,
+     "median": 0.0,
+     "modz": 10.983184,
+     "n": 885,
+     "status": "assessed",
+     "value": 0.081417
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.892857,
+     "modz": -0.433607,
+     "n": 797,
+     "status": "assessed",
+     "value": 3.571429
+    }
+   },
+   "p_rank1": 0.199,
+   "p_top3": 0.467,
+   "rank_max": 3,
+   "rank_min": 1,
+   "review_pack": [
+    [
+     "PWR-02-2026-08-AL00023",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00662",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00762",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00698",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00065",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00579",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00505",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00310",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00591",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00501",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00374",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00595",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00764",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00138",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00351",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00112",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00284",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00434",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00563",
+     "random-control"
+    ],
+    [
+     "PWR-02-2026-08-AL00760",
+     "random-control"
+    ]
+   ],
+   "sai": 52.511135,
+   "trend": [
+    [
+     "2026-06",
+     52.291016,
+     1
+    ],
+    [
+     "2026-07",
+     52.283719,
+     1
+    ],
+    [
+     "2026-08",
+     52.511135,
+     1
+    ]
+   ]
+  },
+  "PWR-03": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 85.59678,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 19.993521,
+    "Investigation": 75.989686,
+    "Operational Discipline": 0.0,
+    "Security Operations": 7.208339,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "EG-01",
+    "EG-07",
+    "EG-03"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 100.0,
+     "k": 74,
+     "median": 0.029949,
+     "modz": 14.426229,
+     "n": 222,
+     "status": "assessed",
+     "value": 0.274621
+    },
+    "EG-02": {
+     "concern": 33.935301,
+     "k": 0,
+     "median": 2.125481,
+     "modz": 2.375471,
+     "n": 222,
+     "status": "assessed",
+     "value": 1.94939
+    },
+    "EG-03": {
+     "concern": 85.59678,
+     "k": 10,
+     "median": 0.0,
+     "modz": 5.991775,
+     "n": 16,
+     "status": "assessed",
+     "value": 0.386406
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 26,
+     "median": 0.025439,
+     "modz": -0.735691,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.019724
+    },
+    "EG-05": {
+     "concern": 19.993521,
+     "k": 5,
+     "median": 0.03736,
+     "modz": 1.399546,
+     "n": 17,
+     "status": "assessed",
+     "value": 0.132798
+    },
+    "EG-07": {
+     "concern": 89.466356,
+     "k": 94,
+     "median": 0.041919,
+     "modz": 6.262645,
+     "n": 689,
+     "status": "assessed",
+     "value": 0.112807
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 252,
+     "median": 5.7,
+     "modz": -0.8094,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.3
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 903,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 9.081938,
+     "k": 0,
+     "median": 3.666667,
+     "modz": 0.635736,
+     "n": 903,
+     "status": "assessed",
+     "value": 4.137931
+    }
+   },
+   "p_rank1": 0.1955,
+   "p_top3": 0.6235,
+   "rank_max": 4,
+   "rank_min": 1,
+   "review_pack": [
+    [
+     "PWR-03-2026-08-AL00011",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00071",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00839",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00726",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00399",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00869",
+     "targeted:EG-01"
+    ],
+    [
+     "PWR-03-2026-08-AL00647",
+     "targeted:EG-03"
+    ],
+    [
+     "PWR-03-2026-08-AL00421",
+     "targeted:EG-03"
+    ],
+    [
+     "PWR-03-2026-08-AL00123",
+     "targeted:EG-03"
+    ],
+    [
+     "PWR-03-2026-08-AL00175",
+     "targeted:EG-03"
+    ],
+    [
+     "PWR-03-2026-08-AL00113",
+     "targeted:EG-03"
+    ],
+    [
+     "PWR-03-2026-08-AL00200",
+     "targeted:EG-07"
+    ],
+    [
+     "PWR-03-2026-08-AL00437",
+     "targeted:EG-07"
+    ],
+    [
+     "PWR-03-2026-08-AL00650",
+     "targeted:EG-07"
+    ],
+    [
+     "PWR-03-2026-08-AL00892",
+     "targeted:EG-07"
+    ],
+    [
+     "PWR-03-2026-08-AL00692",
+     "targeted:EG-07"
+    ],
+    [
+     "PWR-03-2026-08-AL00309",
+     "random-control"
+    ],
+    [
+     "PWR-03-2026-08-AL00822",
+     "random-control"
+    ],
+    [
+     "PWR-03-2026-08-AL00793",
+     "random-control"
+    ],
+    [
+     "PWR-03-2026-08-AL00829",
+     "random-control"
+    ]
+   ],
+   "sai": 53.539944,
+   "trend": [
+    [
+     "2026-06",
+     47.564254,
+     3
+    ],
+    [
+     "2026-07",
+     45.190581,
+     3
+    ],
+    [
+     "2026-08",
+     53.539944,
+     3
+    ]
+   ]
+  },
+  "PWR-04": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 46.986762,
+    "Investigation": 1.80787,
+    "Operational Discipline": 7.60508,
+    "Security Operations": 5.098581,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 11,
+     "median": 0.031659,
+     "modz": -0.495723,
+     "n": 261,
+     "status": "assessed",
+     "value": 0.023694
+    },
+    "EG-02": {
+     "concern": 2.869815,
+     "k": 0,
+     "median": 2.125481,
+     "modz": 0.200887,
+     "n": 261,
+     "status": "assessed",
+     "value": 2.11059
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.022417,
+     "modz": -0.176676,
+     "n": 8,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 7.60508,
+     "k": 34,
+     "median": 0.022079,
+     "modz": 0.532356,
+     "n": 939,
+     "status": "assessed",
+     "value": 0.026025
+    },
+    "EG-05": {
+     "concern": 46.986762,
+     "k": 8,
+     "median": 0.03736,
+     "modz": 3.289073,
+     "n": 17,
+     "status": "assessed",
+     "value": 0.261648
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 42,
+     "median": 0.046801,
+     "modz": -0.264229,
+     "n": 746,
+     "status": "assessed",
+     "value": 0.041919
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": -0.0,
+     "n": 939,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 253,
+     "median": 5.7,
+     "modz": -0.843125,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.325
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 939,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 6.42381,
+     "k": 0,
+     "median": 3.666667,
+     "modz": 0.449667,
+     "n": 939,
+     "status": "assessed",
+     "value": 4.0
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0025,
+   "rank_max": 12,
+   "rank_min": 12,
+   "review_pack": [
+    [
+     "PWR-04-2026-08-AL00907",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "PWR-04-2026-08-AL00253",
+     "random-control"
+    ]
+   ],
+   "sai": 24.608263,
+   "trend": [
+    [
+     "2026-06",
+     3.398785,
+     0
+    ],
+    [
+     "2026-07",
+     8.459734,
+     0
+    ],
+    [
+     "2026-08",
+     24.608263,
+     0
+    ]
+   ]
+  },
+  "PWR-05": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 5.102315,
+    "Operational Discipline": 10.292617,
+    "Security Operations": 4.206329,
+    "Threat Detection": 63.496042
+   },
+   "coverage": 7,
+   "findings": [
+    "NS-01"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 2.513918,
+     "k": 14,
+     "median": 0.029949,
+     "modz": 0.175974,
+     "n": 257,
+     "status": "assessed",
+     "value": 0.032723
+    },
+    "EG-02": {
+     "concern": 2.869815,
+     "k": 0,
+     "median": 2.125481,
+     "modz": 0.200887,
+     "n": 257,
+     "status": "assessed",
+     "value": 2.11059
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.022417,
+     "modz": -0.176676,
+     "n": 8,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 10.292617,
+     "k": 35,
+     "median": 0.022079,
+     "modz": 0.720483,
+     "n": 922,
+     "status": "assessed",
+     "value": 0.02742
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 2,
+     "median": 0.132798,
+     "modz": -0.578172,
+     "n": 17,
+     "status": "assessed",
+     "value": 0.032879
+    },
+    "EG-07": {
+     "concern": 7.893399,
+     "k": 48,
+     "median": 0.041919,
+     "modz": 0.552538,
+     "n": 742,
+     "status": "assessed",
+     "value": 0.049137
+    },
+    "NS-01": {
+     "concern": 80.0,
+     "k": 3,
+     "median": 0.0,
+     "modz": 0.991988,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.025836
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 922,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 5.299643,
+     "k": 219,
+     "median": 5.75,
+     "modz": 0.370975,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.475
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 922,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.892857,
+     "modz": -0.305131,
+     "n": 922,
+     "status": "assessed",
+     "value": 3.666667
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.041,
+   "rank_max": 8,
+   "rank_min": 8,
+   "review_pack": [
+    [
+     "PWR-05-2026-08-AL00907",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "PWR-05-2026-08-AL00253",
+     "random-control"
+    ]
+   ],
+   "sai": 33.249051,
+   "trend": [
+    [
+     "2026-06",
+     33.557269,
+     1
+    ],
+    [
+     "2026-07",
+     33.221777,
+     1
+    ],
+    [
+     "2026-08",
+     33.249051,
+     1
+    ]
+   ]
+  },
+  "PWR-06": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 0.0,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 100.0,
+    "Investigation": 14.509087,
+    "Operational Discipline": 6.47439,
+    "Security Operations": 10.826104,
+    "Threat Detection": 1.927209
+   },
+   "coverage": 7,
+   "findings": [
+    "EG-05"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 11.148535,
+     "k": 21,
+     "median": 0.029949,
+     "modz": 0.780397,
+     "n": 341,
+     "status": "assessed",
+     "value": 0.040629
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.11059,
+     "modz": -0.266347,
+     "n": 341,
+     "status": "assessed",
+     "value": 2.130334
+    },
+    "EG-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.022417,
+     "modz": -0.198028,
+     "n": 9,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "EG-04": {
+     "concern": 6.47439,
+     "k": 32,
+     "median": 0.022079,
+     "modz": 0.453207,
+     "n": 895,
+     "status": "assessed",
+     "value": 0.025439
+    },
+    "EG-05": {
+     "concern": 100.0,
+     "k": 25,
+     "median": 0.03736,
+     "modz": 9.73919,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.470322
+    },
+    "EG-07": {
+     "concern": 22.125857,
+     "k": 54,
+     "median": 0.041919,
+     "modz": 1.54881,
+     "n": 704,
+     "status": "assessed",
+     "value": 0.059263
+    },
+    "NS-01": {
+     "concern": 2.428131,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.169969,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.004427
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": -0.0,
+     "n": 895,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 13.49,
+     "k": 202,
+     "median": 5.75,
+     "modz": 0.9443,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.05
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 895,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 4.359014,
+     "k": 0,
+     "median": 3.666667,
+     "modz": 0.305131,
+     "n": 895,
+     "status": "assessed",
+     "value": 3.892857
+    }
+   },
+   "p_rank1": 0.2065,
+   "p_top3": 0.4775,
+   "rank_max": 4,
+   "rank_min": 2,
+   "review_pack": [
+    [
+     "PWR-06-2026-08-AL00026",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00134",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00145",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00138",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00063",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00124",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00116",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00094",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00126",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00115",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00101",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00071",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00099",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00068",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00091",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00108",
+     "targeted:EG-05"
+    ],
+    [
+     "PWR-06-2026-08-AL00519",
+     "random-control"
+    ],
+    [
+     "PWR-06-2026-08-AL00697",
+     "random-control"
+    ],
+    [
+     "PWR-06-2026-08-AL00547",
+     "random-control"
+    ],
+    [
+     "PWR-06-2026-08-AL00319",
+     "random-control"
+    ]
+   ],
+   "sai": 52.35586,
+   "trend": [
+    [
+     "2026-06",
+     52.289769,
+     1
+    ],
+    [
+     "2026-07",
+     52.289088,
+     1
+    ],
+    [
+     "2026-08",
+     52.35586,
+     1
+    ]
+   ]
+  },
+  "PWR-07": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.566411,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 0.94714,
+    "Operational Discipline": 0.0,
+    "Security Operations": 0.764787,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [],
+   "indicators": {
+    "EG-01": {
+     "concern": 1.503492,
+     "k": 13,
+     "median": 0.029949,
+     "modz": 0.105244,
+     "n": 242,
+     "status": "assessed",
+     "value": 0.031659
+    },
+    "EG-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 2.11059,
+     "modz": -0.200887,
+     "n": 242,
+     "status": "assessed",
+     "value": 2.125481
+    },
+    "EG-03": {
+     "concern": 2.566411,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.179649,
+     "n": 6,
+     "status": "assessed",
+     "value": 0.030053
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 28,
+     "median": 0.025439,
+     "modz": -0.427173,
+     "n": 881,
+     "status": "assessed",
+     "value": 0.022079
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 2,
+     "median": 0.132798,
+     "modz": -0.552241,
+     "n": 15,
+     "status": "assessed",
+     "value": 0.03736
+    },
+    "EG-07": {
+     "concern": 0.0,
+     "k": 38,
+     "median": 0.046801,
+     "modz": -0.430158,
+     "n": 717,
+     "status": "assessed",
+     "value": 0.038853
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": -0.0,
+     "n": 881,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-05": {
+     "concern": 0.963571,
+     "k": 228,
+     "median": 5.75,
+     "modz": 0.06745,
+     "n": 40,
+     "status": "assessed",
+     "value": 5.7
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 881,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.892857,
+     "modz": -0.385429,
+     "n": 881,
+     "status": "assessed",
+     "value": 3.607143
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.0,
+   "rank_max": 15,
+   "rank_min": 15,
+   "review_pack": [
+    [
+     "PWR-07-2026-08-AL00869",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00022",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00594",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00683",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00625",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00059",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00518",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00807",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00449",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00276",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00529",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00447",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00332",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00533",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00685",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00121",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00313",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00097",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00253",
+     "random-control"
+    ],
+    [
+     "PWR-07-2026-08-AL00384",
+     "random-control"
+    ]
+   ],
+   "sai": 1.375083,
+   "trend": [
+    [
+     "2026-06",
+     12.493376,
+     0
+    ],
+    [
+     "2026-07",
+     5.274245,
+     0
+    ],
+    [
+     "2026-08",
+     1.375083,
+     0
+    ]
+   ]
+  },
+  "PWR-08": {
+   "areas": {
+    "Cyber Resilience": null,
+    "Escalation": 2.52394,
+    "Governance and Oversight": 0.0,
+    "Incident Response": 0.0,
+    "Investigation": 62.999744,
+    "Operational Discipline": 0.0,
+    "Security Operations": 0.0,
+    "Threat Detection": 0.0
+   },
+   "coverage": 7,
+   "findings": [
+    "NS-03"
+   ],
+   "indicators": {
+    "EG-01": {
+     "concern": 0.0,
+     "k": 10,
+     "median": 0.031659,
+     "modz": -0.089093,
+     "n": 183,
+     "status": "assessed",
+     "value": 0.029949
+    },
+    "EG-02": {
+     "concern": 2.869815,
+     "k": 0,
+     "median": 2.125481,
+     "modz": 0.200887,
+     "n": 183,
+     "status": "assessed",
+     "value": 2.11059
+    },
+    "EG-03": {
+     "concern": 2.52394,
+     "k": 1,
+     "median": 0.0,
+     "modz": 0.176676,
+     "n": 8,
+     "status": "assessed",
+     "value": 0.022417
+    },
+    "EG-04": {
+     "concern": 0.0,
+     "k": 25,
+     "median": 0.025439,
+     "modz": -0.832724,
+     "n": 897,
+     "status": "assessed",
+     "value": 0.018948
+    },
+    "EG-05": {
+     "concern": 0.0,
+     "k": 1,
+     "median": 0.132798,
+     "modz": -0.768414,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.016232
+    },
+    "EG-07": {
+     "concern": 5.338704,
+     "k": 34,
+     "median": 0.041919,
+     "modz": 0.373709,
+     "n": 524,
+     "status": "assessed",
+     "value": 0.046801
+    },
+    "NS-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 40,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-02": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 11,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "NS-03": {
+     "concern": 100.0,
+     "k": 246,
+     "median": 0.0,
+     "modz": 33.193559,
+     "n": 897,
+     "status": "assessed",
+     "value": 0.24606
+    },
+    "NS-05": {
+     "concern": 0.0,
+     "k": 245,
+     "median": 5.7,
+     "modz": -0.573325,
+     "n": 40,
+     "status": "assessed",
+     "value": 6.125
+    },
+    "NS-08": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 0.0,
+     "modz": 0.0,
+     "n": 897,
+     "status": "assessed",
+     "value": 0.0
+    },
+    "WL-01": {
+     "concern": 0.0,
+     "k": 0,
+     "median": 3.892857,
+     "modz": -0.305131,
+     "n": 897,
+     "status": "assessed",
+     "value": 3.666667
+    }
+   },
+   "p_rank1": 0.0,
+   "p_top3": 0.011,
+   "rank_max": 11,
+   "rank_min": 9,
+   "review_pack": [
+    [
+     "PWR-08-2026-08-AL00799",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00771",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00021",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00536",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00627",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00577",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00055",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00481",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00740",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00398",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00232",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00497",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00397",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00293",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00502",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00628",
+     "targeted:NS-03"
+    ],
+    [
+     "PWR-08-2026-08-AL00123",
+     "random-control"
+    ],
+    [
+     "PWR-08-2026-08-AL00317",
+     "random-control"
+    ],
+    [
+     "PWR-08-2026-08-AL00099",
+     "random-control"
+    ],
+    [
+     "PWR-08-2026-08-AL00256",
+     "random-control"
+    ]
+   ],
+   "sai": 32.934323,
+   "trend": [
+    [
+     "2026-06",
+     34.681141,
+     1
+    ],
+    [
+     "2026-07",
+     32.933166,
+     1
+    ],
+    [
+     "2026-08",
+     32.934323,
+     1
+    ]
+   ]
+  }
+ },
+ "latest": "2026-08"
+}

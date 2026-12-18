@@ -15,7 +15,6 @@ dependencies = [
   "pyyaml>=6.0",
   "fastapi>=0.110",
   "uvicorn>=0.29",
-  "pytz>=2024.1",
 ]
 
 [project.optional-dependencies]
@@ -28,7 +27,8 @@ socrix = "socrix.cli:main"
 include = ["socrix*"]
 
 [tool.setuptools.package-data]
-socrix = ["catalogue.yaml", "web/*", "web/fonts/*"]
+socrix = ["catalogue.yaml", "facts.json", "web/*", "web/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+tmp_path_retention_policy = "none"      # temporary folders are removed when the run ends

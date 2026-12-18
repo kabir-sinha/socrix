@@ -3,10 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 import os
 
-ROOT = Path(os.environ.get("SOCRIX_HOME", Path(__file__).resolve().parent.parent))
+# Working folder for data, results and the audit log: SOCRIX_HOME, else the current directory.
+# Deletes (old evidence store, old submissions) are refused outside it.
+ROOT = Path(os.environ.get("SOCRIX_HOME") or Path.cwd())
 DATA = ROOT / "data"
 SUBMISSIONS = DATA / "submissions"
-REFERENCE = DATA / "reference"
+# Reference data (ATT&CK): the working folder's copy, else the copy shipped next to the package source.
+REFERENCE = DATA / "reference" if (DATA / "reference").is_dir() else Path(__file__).resolve().parent.parent / "data" / "reference"
 DB_PATH = DATA / "socrix.duckdb"
 RESULTS = DATA / "results.json"
 AUDIT_LOG = DATA / "audit_log.jsonl"

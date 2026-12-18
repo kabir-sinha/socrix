@@ -49,6 +49,15 @@ def sample_seeds(entities, key: bytes | None = None) -> tuple[dict, dict]:
     return seeds, dict(mode="keyed", run_id=run_id)
 
 
+def data_stamp(data: dict) -> dict:
+    """What a set of results was computed from. Depends only on the inputs and versions (no clock), so a
+    rerun on the same submissions gives the same stamp."""
+    created = data["alerts"].created_ts
+    return dict(as_of=created.max().date().isoformat() if len(created) else None,
+                inputs_sha256=receipts_digest(data["receipts"].sha256), input_files=int(len(data["receipts"])),
+                engine=C.ENGINE_VERSION, catalogue=C.CATALOGUE_VERSION, attack=attack.version())
+
+
 def run(db_path=C.DB_PATH) -> dict:
     data = load(db_path)
     ind_rows = I.compute_all(data)
@@ -83,6 +92,7 @@ def run(db_path=C.DB_PATH) -> dict:
                 "indicator", "name", "area", "gap", "brief", "status", "k", "n", "value", "display", "median", "mad",
                 "modz", "peer_concern", "policy_concern", "concern", "track", "baseline", "policy_reason", "explanation")}
                 | {"evidence_count": len(r.evidence) if isinstance(r.evidence, list) else 0}
+                | ({"distribution": r.distribution} if isinstance(getattr(r, "distribution", None), list) else {})
                 for r in sce.itertuples()},
             history={iid: [dict(period=r.period, value=r.value, concern=r.concern)
                            for r in sc_e[sc_e.indicator == iid].sort_values("period").itertuples()]
@@ -97,6 +107,7 @@ def run(db_path=C.DB_PATH) -> dict:
     receipts = data["receipts"]
     results = dict(
         meta=dict(engine=C.ENGINE_VERSION, catalogue=C.CATALOGUE_VERSION, attack=attack.version(),
+                  stamp=data_stamp(data),
                   periods=periods, latest=latest, power_mean_p=C.POWER_MEAN_P, finding_threshold=C.FINDING_THRESHOLD,
                   uncertainty_draws=C.UNCERTAINTY_DRAWS, capability_areas=C.CAPABILITY_AREAS,
                   counts={k: int(len(v)) for k, v in data.items()}),

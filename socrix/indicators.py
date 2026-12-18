@@ -35,14 +35,16 @@ def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
     wf_actions = wf.groupby("case_id").action.agg(set)
     esc_cases = set(esc.case_id)
     wf_cases = set(wf_actions.index)          # built once (was rebuilt per entity-period: O(E x N))
-    al = al.merge(cs[["alert_id", "case_id"]], on="alert_id", how="left")   # link via submitted keys, not naming
+    al = al.merge(cs[["alert_id", "case_id"]].drop_duplicates("alert_id"), on="alert_id", how="left")   # link via submitted keys
     al["actions"] = al.case_id.map(wf_actions)
     al["tactics"] = al.technique_id.map(lambda t: tuple(attack.tactics_for(t)))
     # per-alert flags computed once (vectorised) instead of per group
     has_wf = al.actions.map(lambda s: isinstance(s, set)).astype(bool)
     al["remedial"] = al.actions.map(lambda s: isinstance(s, set) and bool(s & S.REMEDIAL)).astype(bool)
-    rc = cs.set_index("alert_id").root_cause_code if "root_cause_code" in cs else pd.Series(dtype=object)
-    al["has_rc"] = al.alert_id.map(rc).fillna("").astype(str).str.strip().ne("")
+    # one case per alert (intake rejects extra cases); drop_duplicates keeps .map safe on any input
+    rc = (cs.drop_duplicates("alert_id").set_index("alert_id").root_cause_code if "root_cause_code" in cs
+          else pd.Series(dtype=object))
+    al["has_rc"] = al.alert_id.map(rc).astype("string").fillna("").str.strip().ne("")
     al["has_wf"] = has_wf
     # split every table by (entity, period) ONCE: avoids O(entities x rows) re-filtering
     split = lambda df: {k: g for k, g in df.groupby(["entity_id", "period"])} if len(df) else {}
@@ -78,8 +80,9 @@ def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
         # EG-04 near-duplicate notes on different assets
         notes = c.merge(a[["alert_id", "asset_id"]], on="alert_id", how="left")
         k4, ev4 = 0, []
-        if len(notes) >= 2:
-            tf = TfidfVectorizer(min_df=1).fit_transform(notes.note.fillna(""))
+        texts = notes.note.fillna("").astype(str) if "note" in notes else pd.Series([""] * len(notes), dtype=str)
+        if len(notes) >= 2 and texts.str.contains(r"\w\w", regex=True).any():   # TF-IDF needs at least one word
+            tf = TfidfVectorizer(min_df=1).fit_transform(texts)
             sim = cosine_similarity(tf, dense_output=False)
             sim.setdiag(0); sim.eliminate_zeros()
             assets_arr = notes.asset_id.to_numpy()
@@ -124,13 +127,16 @@ def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
         rj = ej[ej.file == "alerts.csv"]
         out["NS-08"] = _res(len(rj), int(submitted), wilson_lower(len(rj), int(submitted)) if submitted else None,
                             evidence=[f"row {r}" for r in rj.source_row], reasons=rj.reason.value_counts().to_dict())
-        # WL-01 busiest analyst: mean cases closed per active day
+        # WL-01 busiest analyst: mean cases closed per active day. Shown as a distribution with labels that
+        # are ranks within this period (A1 = busiest), so no analyst can be followed from period to period.
         cl = closed_all.assign(day=closed_all.closed_ts.dt.date)
         per = cl.groupby(["analyst", "day"]).size().groupby("analyst").mean()
         top = per.idxmax() if len(per) else None
+        ranked = per.sort_values(ascending=False, kind="stable")
+        dist = [dict(label=f"A{k}", cases_per_day=round(float(v), 2)) for k, v in enumerate(ranked.values, 1)]
         out["WL-01"] = _res(0, len(cl), float(per.max()) if len(per) else None,
                             display=f"{per.max():.1f}" if len(per) else None,
-                            evidence=cl[cl.analyst == top].alert_id if top else [], analyst=top)
+                            evidence=cl[cl.analyst == top].alert_id if top else [], distribution=dist)
         for iid, r in out.items():
             rows.append(dict(entity_id=entity, period=period, indicator=iid, **r))
     # NS-02 expected-but-absent tactics (needs peer information; peers = same sector, same period)

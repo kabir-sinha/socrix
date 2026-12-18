@@ -21,3 +21,30 @@ def atomic_write_text(path: Path, text: str) -> Path:
             pass
         raise
     return path
+
+
+class PathRefused(Exception):
+    """A delete was asked for outside SOCRIX_HOME. `code` is a fixed reason code."""
+    code = "path_outside_home"
+
+
+def inside_home(path: Path) -> bool:
+    from . import config as C
+    home = Path(C.ROOT).resolve()
+    p = Path(path).resolve()
+    return p != home and home in p.parents
+
+
+def safe_unlink(path: Path) -> None:
+    """Delete a file only if it lies inside SOCRIX_HOME."""
+    if not inside_home(path):
+        raise PathRefused("Refusing to delete a file outside SOCRIX_HOME.")
+    Path(path).unlink(missing_ok=True)
+
+
+def safe_rmtree(path: Path) -> None:
+    """Delete a folder only if it lies inside SOCRIX_HOME."""
+    import shutil
+    if not inside_home(path):
+        raise PathRefused("Refusing to delete a folder outside SOCRIX_HOME.")
+    shutil.rmtree(path, ignore_errors=False)

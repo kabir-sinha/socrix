@@ -56,11 +56,6 @@ def power_mean(values: Iterable[float], weights: Iterable[float] | None = None,
     return round(float(np.sum(w * np.power(vals, p)) ** (1.0 / p)), 9)   # round away float noise (e.g. 8e-16)
 
 
-def poisson_p_zero(rate: float) -> float:
-    """P(0 events) for a Poisson with the given expected count."""
-    return math.exp(-max(rate, 0.0))
-
-
 def binomial_se(p: float, n: int) -> float:
     """Sampling standard error of a proportion p with n trials (0 if undefined)."""
     if n <= 0 or p is None or math.isnan(p):

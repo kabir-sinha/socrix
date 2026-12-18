@@ -8,11 +8,12 @@ Two submission dialects are emitted (canonical CSV and a vendor-style export wit
 fields and numeric severities) to exercise the mapping layer (FR2).
 """
 from __future__ import annotations
-import json, random, shutil
+import json, random
 from datetime import datetime, timedelta
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from .files import safe_rmtree
 from . import config as C
 from . import attack
 
@@ -182,7 +183,7 @@ def _write_vendor_b(alerts: pd.DataFrame, path: Path) -> None:
 
 def generate(out_dir: Path = C.SUBMISSIONS, seed: int = C.RANDOM_SEED) -> Path:
     if out_dir.exists():
-        shutil.rmtree(out_dir)
+        safe_rmtree(out_dir)
     rng = random.Random(seed)
     pool = _technique_pool(rng)
     for pi, period in enumerate(PERIODS):

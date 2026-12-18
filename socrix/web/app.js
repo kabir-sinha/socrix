@@ -19,19 +19,23 @@ const SITE = {
   disclosure: "Demonstration dataset (SimSOC, synthetic). Not data from any real organisation.",
 };
 
-/* ---------- verified strengths (source: docs/VALIDATION.md, docs/ARCHITECTURE.md; not served by the API) ---------- */
-const TRUST = [
-  ["Independent re-implementation", "576 of 576 figures match exactly."],
-  ["Robustness", "98.8% detection across 10 independent test datasets (336/340), 0 false alarms."],
-  ["Specificity", "0 false alarms across 24 test runs (default seed, 10-seed sweep, 12 sensitivity runs, 3× scale test), including 43 additional clean entities at 3× scale."],
-  ["Scale", "1,27,452 alerts and 5,25,287 workflow records (48 entities) scored in under 9 seconds on a laptop; peak memory under 1 GB."],
-  ["Tamper-evident", "Hash-chained audit log, SHA-256 receipt for every submitted file, lineage to the source row."],
-  ["Privacy", "Analyst identities pseudonymised (keyed HMAC-SHA256); fully offline, with no external services or AI."],
-  ["Accessibility", "WCAG 2 A/AA with 0 automated (axe-core) violations, light and dark."],
-  ["Security-tested", "Injection and path-traversal attempts rejected; read-only API."],
-  ["Standards", "MITRE ATT&CK Enterprise v20.1 (15 tactics); 12 indicators across 7 capability areas; 61 automated tests."],
-];
-const TRUST_SRC = "Source: SOCRIX validation log, 29 Sep 2026";
+/* ---------- verified strengths: built from socrix/facts.json (served as /api/facts); no number is typed here ---------- */
+function trustItems(F) {
+  const pct = (k, n) => (n ? ((100 * k) / n).toFixed(1) + "%" : "–");
+  const sp = F.specificity, sc = F.scale;
+  return [
+    ["Independent re-implementation", `${fmtInt(F.independent.matched)} of ${fmtInt(F.independent.total)} figures match exactly.`],
+    ["Robustness", `${pct(F.seed_sweep.detected, F.seed_sweep.planted)} detection across ${fmtInt(F.seed_sweep.seeds)} independent test datasets (${fmtInt(F.seed_sweep.detected)}/${fmtInt(F.seed_sweep.planted)}), ${fmtInt(F.seed_sweep.false_positives)} false alarms.`],
+    ["Specificity", `${fmtInt(sp.false_positives)} false alarms across ${fmtInt(sp.runs)} test runs (default seed, ${fmtInt(sp.sweep_runs)}-seed sweep, ${fmtInt(sp.sensitivity_runs)} sensitivity runs, 3× scale test), including ${fmtInt(sp.scale_entities_without_plants)} entities with no planted weakness at 3× scale.`],
+    ["Scale", `${fmtInt(sc.alerts)} alerts and ${fmtInt(sc.workflow_rows)} workflow records (${fmtInt(sc.entities)} entities) scored in about ${sc.score_seconds.toFixed(1)} seconds on a laptop; peak memory about ${sc.peak_memory_gb.toFixed(2)} GB.`],
+    ["Tamper-evident", "Hash-chained audit log, SHA-256 receipt for every submitted file, lineage to the source row."],
+    ["Privacy", "Analyst identities pseudonymised (keyed HMAC-SHA256); fully offline, with no external services or AI."],
+    ["Accessibility", "Aims to meet WCAG 2.2 AA, in light and dark themes."],
+    ["Security-tested", "Injection and path-traversal attempts rejected; read-only API."],
+    ["Standards", `MITRE ATT&CK Enterprise v${esc(F.attack.version)} (${fmtInt(F.attack.tactics)} tactics); ${fmtInt(F.catalogue.indicators)} indicators across ${fmtInt(F.catalogue.areas_covered)} capability areas; ${fmtInt(F.tests)} automated tests.`],
+  ];
+}
+const trustSrc = (F) => `Source: SOCRIX validation log, ${fmtDate(F.measured)}`;
 
 /* ---------- formatters: every number on screen goes through one of these ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -65,6 +69,7 @@ const STATIC = typeof window.SOCRIX_DATA === "object";
 const AREAS = ["Threat Detection", "Investigation", "Escalation", "Incident Response", "Security Operations",
   "Governance and Oversight", "Operational Discipline", "Cyber Resilience"];
 const ALERT_RE = /^[A-Z]{2,5}-\d{2}-\d{4}-\d{2}-AL\d+$/i;
+const SCOPED_RE = /^[A-Z0-9-]+:\S+$/i;   // entity-scoped ID given at intake ("<entity>:<submitted id>"), case kept
 const cache = {};
 async function get(path) {
   if (STATIC) {
@@ -127,7 +132,7 @@ const empty = (text) => `<p class="empty">${esc(text)}</p>`;
 const coveredAreas = () => new Set(Object.values(CAT || {}).map((v) => v.area));
 let tipN = 0;
 const tipWord = (word, text) => { const id = `tw${++tipN}`; return `<span class="info"><button type="button" class="tword" aria-describedby="${id}">${esc(word)}</button><span role="tooltip" id="${id}">${esc(text)}</span></span>`; };
-const trustList = (items) => `<ul class="trust">${items.map(([h, t]) => `<li>${icon("check")}<div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join("")}</ul><p class="src">${esc(TRUST_SRC)}</p>`;
+const trustList = (items, F) => `<ul class="trust">${items.map(([h, t]) => `<li>${icon("check")}<div><b>${esc(h)}</b><span>${esc(t)}</span></div></li>`).join("")}</ul><p class="src">${esc(trustSrc(F))}</p>`;
 
 /* ---------- shell: identity strip, sidebar, band, footer ---------- */
 const NAV = [
@@ -157,7 +162,8 @@ function renderFooter() {
     <div><h2 id="f3">Data &amp; method</h2><ul><li>${esc(SITE.data)}</li>
       <li>MITRE ATT&amp;CK Enterprise v${esc(m ? m.attack : "20.1")}</li>
       <li>Engine ${esc(m ? m.engine : "–")} · catalogue ${esc(m ? m.catalogue_version : "–")}</li>
-      <li>Data as of ${esc(m ? fmtPeriod(m.latest) : "–")}</li></ul></div></div>
+      <li>Data as of ${esc(m && m.stamp && m.stamp.as_of ? fmtDate(m.stamp.as_of) : m ? fmtPeriod(m.latest) : "–")}</li>
+      ${m && m.stamp ? `<li>Inputs SHA-256 <span class="id" title="${esc(m.stamp.inputs_sha256)}">${esc(m.stamp.inputs_sha256.slice(0, 12))}…</span> (${fmtInt(m.stamp.input_files)} files)</li>` : ""}</ul></div></div>
     <p class="bottom">© 2026 ${esc(SITE.team)} · ${esc(SITE.disclosure)}</p></div>`;
 }
 function setNav(key) {
@@ -546,6 +552,10 @@ async function viewIndicator(e, iid, offset = 0) {
     <div class="grid g3">
       <section class="card" aria-labelledby="xh"><h2 id="xh">Explanation</h2><blockquote>${esc(i.explanation || "Too few records to judge this indicator for this period.")}</blockquote>
         <h2 class="section">Where ${esc(e)} sits among comparable peers</h2>${stripPlot(d.distribution, e, iid, m.higher_is_worse, i.median)}
+        ${Array.isArray(i.distribution) && i.distribution.length ? `<h2 class="section">Workload across analysts this period</h2>
+        <p class="note">Mean cases closed per active day for each analyst. Labels are ranks within this period (A1 = busiest), not identities.</p>
+        <div class="scroll"><table><caption class="sr-only">Workload distribution</caption><thead><tr><th scope="col">Analyst</th><th scope="col" class="num">Cases per day</th></tr></thead><tbody>
+        ${i.distribution.map((x) => `<tr><td class="id">${esc(x.label)}</td><td class="num">${fmtIdx(x.cases_per_day)}</td></tr>`).join("")}</tbody></table></div>` : ""}
         <details class="section"><summary>How to read this</summary><div>Each dot is one entity this period; the red dot is ${esc(e)}. The dashed line is the median of the comparison baseline (${esc(i.baseline || "–")}), the same number used in the explanation. Distance from the line is measured with the modified z-score, 0.6745·(x − median)/MAD (NIST/SEMATECH); a score of 3.5 maps to concern 50, the finding threshold.</div></details></section>
       <section class="card" aria-labelledby="nh"><h2 id="nh">Numbers</h2><dl class="kv">
         <dt>Status</dt><dd>${esc(cap(i.status))}</dd>
@@ -690,27 +700,27 @@ const DOSE = [   // docs/VALIDATION.md §5.2 (sensitivity profile); static, not 
   ["A7 silent critical assets", "0/9", "0/9", "1/9", "1/9"], ["A8 missing tactics", "9/9", "9/9", "9/9", "9/9"], ["A9 no workflow", "9/9", "9/9", "9/9", "9/9"],
   ["A10 low activity", "0/9", "0/9", "0/9", "7/9"], ["A11 data quality", "0/9", "0/9", "9/9", "9/9"], ["A12 workload", "0/9", "4/9", "9/9", "9/9"]];
 async function viewValidation() {
-  const [b, rj, au] = await Promise.all([get("/api/benchmark").catch(() => null), get("/api/rejects"), get("/api/audit/verify")]);
+  const [b, rj, au, F] = await Promise.all([get("/api/benchmark").catch(() => null), get("/api/rejects"), get("/api/audit/verify"), get("/api/facts")]);
   const rjAgg = {};
   rj.forEach((r) => { rjAgg[r.reason] = (rjAgg[r.reason] || 0) + r.rows; });
   const doseCell = (v) => { const [k, n] = v.split("/").map(Number); return `<td class="num"><span class="chip txt ${k === n ? "ok" : k === 0 ? "" : "warn"}">${v}</span></td>`; };
   render({
     page: "Validation & assurance", nav: "validation", crumbs: [["Assessment quality"], ["Validation"]], title: "Validation & assurance",
     desc: "Every finding is checked against known ground truth, re-computed by an independent implementation, and stress-tested for false alarms.",
-    stats: b ? [["Detected", `${fmtInt(b.detected)}/${fmtInt(b.planted)}`], ["False alarms", fmtInt(b.false_positives)], ["Figures independently matched", "576/576"],
+    stats: b ? [["Detected", `${fmtInt(b.detected)}/${fmtInt(b.planted)}`], ["False alarms", fmtInt(b.false_positives)], ["Figures independently matched", `${fmtInt(F.independent.matched)}/${fmtInt(F.independent.total)}`],
       ["Findings on clean entities", fmtInt(b.clean_entity_false_positives)]] : null,
   }, `
-    <section class="card" aria-labelledby="wth"><h2 id="wth">Why these results can be trusted</h2>${trustList(TRUST)}</section>
+    <section class="card" aria-labelledby="wth"><h2 id="wth">Why these results can be trusted</h2>${trustList(trustItems(F), F)}</section>
     ${b ? `<div class="grid g2 section">
       <section class="card" aria-labelledby="pah"><h2 id="pah">Per archetype</h2><div class="scroll"><table><caption class="sr-only">Detection per planted archetype</caption><thead><tr><th scope="col">Planted weakness</th><th scope="col">Detected</th></tr></thead><tbody>
       ${b.archetypes.slice().sort((x, y) => x.archetype.localeCompare(y.archetype, "en", { numeric: true })).map((a) => `<tr><td>${esc(a.archetype)}</td><td class="nw"><span class="inlinebar" aria-hidden="true"><i style="width:${a.expected ? (100 * a.detected) / a.expected : 0}%"></i></span><span class="tnum">${a.detected}/${a.expected}</span></td></tr>`).join("")}</tbody></table></div>
       ${b.missed_list.length ? `<p class="note section">Missed: ${b.missed_list.map((k) => esc(k.join("/"))).join(", ")}</p>` : ""}
       ${b.related_list.length ? `<details class="section"><summary>Related co-findings (${b.related_list.length})</summary><div>${b.related_list.map((k) => esc(k.join(" / "))).join(", ")}</div></details>` : ""}</section>
-      <section class="card" aria-labelledby="dlh"><h2 id="dlh">Sensitivity profile</h2>
+      <section class="card" aria-labelledby="dlh"><h2 id="dlh">Detection sensitivity</h2>
         <p class="note">Detection as planted signals are weakened to 15–75% strength — zero false alarms at every level. 3 test datasets per strength; cells show planted weaknesses detected.</p>
         <div class="scroll"><table class="dose"><caption class="sr-only">Detection by plant strength</caption><thead><tr><th scope="col">Archetype</th><th scope="col" class="num">15%</th><th scope="col" class="num">25%</th><th scope="col" class="num">50%</th><th scope="col" class="num">75%</th></tr></thead><tbody>
         ${DOSE.map(([a, ...v]) => `<tr><td>${esc(a)}</td>${v.map(doseCell).join("")}</tr>`).join("")}</tbody></table></div>
-        <p class="src section">Source: SOCRIX validation log, 29 Sep 2026</p></section>
+        <p class="src section">${esc(trustSrc(F))}</p></section>
     </div>` : `<div class="notice"><h2>No benchmark run yet</h2><p>Run <code>socrix bench</code> to grade the last score run against the planted ground truth.</p></div>`}
     <div class="grid g2 section">
       <section class="card" aria-labelledby="rrh"><h2 id="rrh">Rejected rows (never silently dropped)</h2><div class="scroll"><table><caption class="sr-only">Rejected rows by reason</caption><thead><tr><th scope="col">Reason</th><th scope="col" class="num">Rows</th></tr></thead><tbody>
@@ -740,6 +750,8 @@ async function viewMethod() {
       <dt>Indicator definitions</dt><dd><a href="#/indicators">Indicator catalogue</a> (${fmtInt(Object.keys(m.indicators).length)} indicators)</dd></dl></section>`);
 }
 async function viewAbout() {
+  const F = await get("/api/facts");
+  const T = trustItems(F);
   render({
     page: "About", nav: "about", crumbs: [["About"]], title: `About ${SITE.product}`, desc: SITE.tagline + ".",
     stats: [["Problem statement", `<span class="id">${esc(SITE.psId)}</span>`], ["Owner", esc(SITE.psOwner)], ["Team", esc(SITE.team)], ["Indicators", fmtInt(Object.keys(CAT || {}).length)]],
@@ -759,7 +771,7 @@ async function viewAbout() {
       <li><b>Findings &amp; review packs</b> — deterministic explanations, evidence drill-down and a 20-case review pack per entity.</li></ol>
       <p class="note"><a href="#/method">Full method</a> · <a href="#/indicators">Indicator catalogue</a></p></section>
     <div class="grid g2 section">
-      <section class="card" aria-labelledby="hh"><h2 id="hh">Why these results can be trusted</h2>${trustList([TRUST[0], TRUST[1], TRUST[4], TRUST[5]])}
+      <section class="card" aria-labelledby="hh"><h2 id="hh">Why these results can be trusted</h2>${trustList([T[0], T[1], T[4], T[5]], F)}
         <p class="note"><a href="#/validation">Full validation</a></p></section>
       <section class="card" aria-labelledby="teh"><h2 id="teh">Team</h2><dl class="kv">
         <dt>Team</dt><dd>${esc(SITE.team)}</dd>${SITE.teamId ? `<dt>Team ID</dt><dd class="tnum">${esc(SITE.teamId)}</dd>` : ""}<dt>Institution</dt><dd>${esc(SITE.institution)}</dd><dt>Product</dt><dd>${esc(SITE.product)} — ${esc(SITE.longName)}</dd></dl></section>
@@ -818,6 +830,7 @@ function qsRender() {
   qsItems = [];
   if (v) {
     if (ALERT_RE.test(v)) qsItems.push({ href: `#/case/${enc(up)}`, label: up, note: "Alert timeline" });
+    else if (SCOPED_RE.test(v)) qsItems.push({ href: `#/case/${enc(v)}`, label: v, note: "Alert timeline" });
     (qsEnts || []).filter((e) => e.entity_id.includes(up) || e.sector.toUpperCase().includes(up)).slice(0, 8)
       .forEach((e) => qsItems.push({ href: `#/e/${enc(e.entity_id)}`, label: e.entity_id, note: `${e.sector} · SAI ${fmtIdx(e.sai)}` }));
   }
