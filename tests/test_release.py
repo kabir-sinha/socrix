@@ -69,7 +69,7 @@ def test_snapshot_refuses_a_folder_with_files(built, tmp_path, capsys):
         cli.export_evidence(tmp_path)
     with pytest.raises(SystemExit) as ex:
         cli.main(["export", "--evidence", str(tmp_path)])
-    assert ex.value.code == 2 and "evidence_dir_not_empty" in capsys.readouterr().err
+    assert ex.value.code == 2 and "export_dir_not_empty" in capsys.readouterr().err
     assert sorted(p.name for p in tmp_path.iterdir()) == ["keep.txt"]
 
 

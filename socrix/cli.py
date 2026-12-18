@@ -8,6 +8,7 @@
   socrix serve      start the offline dashboard (default http://127.0.0.1:8157)
   socrix export     write a single self-contained HTML report (no server needed)
                     --evidence DIR: Parquet snapshot of the evidence store with a SHA-256 manifest
+                    --site DIR: static site for GitHub Pages (index.html report + 404.html)
   socrix verify     check the hash-chained audit log
 """
 from __future__ import annotations
@@ -142,8 +143,38 @@ def export_static(out: Path, evidence_rows: int = 25, include_notes: bool = Fals
     html = html.replace('<script src="static/app.js"></script>', "")
     html = html.replace("<!--SOCRIX_STATIC_JS-->", f"<script>{(web / 'app.js').read_text()}</script>")
     html = html.replace("<head>\n", "<head>\n" + csp_meta(html) + '\n<meta name="referrer" content="no-referrer">\n', 1)
-    atomic_write_text(out, html)
+    atomic_write_text(out, html, mode=0o644)            # a report is meant to be shared: world-readable
     audit("static_export", dict(file=out.name, bytes=len(html), cases=len(alert_ids), notes=include_notes))
+    return out
+
+
+SITE_BASE = "/socrix/"
+
+
+def _not_found_page(base: str) -> str:
+    """404 page for the static site: same CSP rules as the report (no script at all), links back to the report."""
+    style = ("body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;"
+             "background:#0e1420;color:#e8ecf3}main{max-width:32rem;padding:2rem}a{color:#8ab4ff}")
+    csp = "; ".join(["default-src 'none'", f"style-src {_sha(style)}", "img-src 'none'", "connect-src 'none'",
+                     "base-uri 'none'", "form-action 'none'"])
+    return ("<!doctype html>\n<html lang=\"en-GB\">\n<head>\n"
+            f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
+            '<meta name="referrer" content="no-referrer">\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"<title>Page not found · SOCRIX</title>\n<style>{style}</style>\n</head>\n<body>\n<main>\n"
+            "<h1>Page not found</h1>\n<p>This address is not part of the SOCRIX report.</p>\n"
+            f'<p><a href="{base}">Open the SOCRIX report</a></p>\n</main>\n</body>\n</html>\n')
+
+
+def export_site(out: Path, base: str = SITE_BASE) -> Path:
+    """Static site for GitHub Pages: the offline report as index.html (notes left out) and a 404 page that
+    links back to `base`. Only these two files are written; there are no source maps or other assets."""
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise ExportRefused("The site folder must be new or empty.")
+    out.mkdir(parents=True, exist_ok=True)
+    export_static(out / "index.html")
+    atomic_write_text(out / "404.html", _not_found_page(base), mode=0o644)
     return out
 
 
@@ -152,7 +183,7 @@ EVIDENCE_TABLES = ("profiles", "receipts", "rejects", "alerts", "cases", "workfl
 
 
 class ExportRefused(Exception):
-    code = "evidence_dir_not_empty"
+    code = "export_dir_not_empty"
 
 
 def export_evidence(out: Path) -> Path:
@@ -188,6 +219,14 @@ def export_evidence(out: Path) -> Path:
 
 
 def _export(a):
+    if a.site:
+        try:
+            d = export_site(Path(a.site))
+        except ExportRefused as err:
+            print(f"Refused ({err.code}): {err}", file=sys.stderr)
+            sys.exit(2)
+        print(f"Static site written: {d} (index.html, 404.html)")
+        return
     if a.evidence:
         try:
             d = export_evidence(Path(a.evidence))
@@ -218,6 +257,7 @@ def main(argv=None):
     p = sub.add_parser("export"); p.add_argument("--out", default=str(C.DATA / "socrix_report.html"))
     p.add_argument("--include-notes", action="store_true", help="embed the (redacted) case notes in the report")
     p.add_argument("--evidence", metavar="DIR", default=None, help="write a Parquet snapshot of the evidence store instead")
+    p.add_argument("--site", metavar="DIR", default=None, help="write the static site for GitHub Pages instead")
     p.set_defaults(fn=_export)
     a = ap.parse_args(argv)
     a.fn(a)
