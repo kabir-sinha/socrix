@@ -7,6 +7,7 @@
   socrix bench      grade the last score run against the SimSOC ground truth
   socrix serve      start the offline dashboard (default http://127.0.0.1:8157)
   socrix export     write a single self-contained HTML report (no server needed)
+                    --evidence DIR: Parquet snapshot of the evidence store with a SHA-256 manifest
   socrix verify     check the hash-chained audit log
 """
 from __future__ import annotations
@@ -146,7 +147,55 @@ def export_static(out: Path, evidence_rows: int = 25, include_notes: bool = Fals
     return out
 
 
+EVIDENCE_TABLES = ("profiles", "receipts", "rejects", "alerts", "cases", "workflow", "escalations", "assets",
+                   "indicator_scores", "indicator_evidence")
+
+
+class ExportRefused(Exception):
+    code = "evidence_dir_not_empty"
+
+
+def export_evidence(out: Path) -> Path:
+    """Parquet snapshot of every evidence table (DuckDB COPY, no extra dependency), plus manifest.json and
+    SHA256SUMS (checkable with `sha256sum -c`). Refuses a folder that already holds files. Audit-logged."""
+    import duckdb
+    from . import api
+    from .audit import audit, head
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise ExportRefused("The evidence folder must be new or empty.")
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = api.results()["meta"]["stamp"]
+    con = duckdb.connect(str(C.DB_PATH), read_only=True)
+    con.execute("SET TimeZone='UTC'")
+    files = []
+    try:
+        for t in EVIDENCE_TABLES:
+            target = out / f"{t}.parquet"
+            con.execute(f"COPY (SELECT * FROM {t}) TO '{str(target).replace(chr(39), chr(39) * 2)}' (FORMAT parquet)")
+            rows = con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+            data = target.read_bytes()
+            files.append(dict(file=target.name, table=t, rows=int(rows), bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+    finally:
+        con.close()
+    manifest = dict(format="parquet", engine=C.ENGINE_VERSION, stamp=stamp, files=files)
+    atomic_write_text(out / "manifest.json", json.dumps(manifest, indent=1) + "\n")
+    atomic_write_text(out / "SHA256SUMS", "".join(f"{f['sha256']}  {f['file']}\n" for f in files))
+    audit("evidence_export", dict(folder=out.name, files=len(files), rows=sum(f["rows"] for f in files),
+                                  manifest_sha256=hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest(),
+                                  inputs_sha256=stamp["inputs_sha256"], audit_head_before=head()["head"]))
+    return out
+
+
 def _export(a):
+    if a.evidence:
+        try:
+            d = export_evidence(Path(a.evidence))
+        except ExportRefused as err:
+            print(f"Refused ({err.code}): {err}", file=sys.stderr)
+            sys.exit(2)
+        print(f"Evidence snapshot written: {d} ({len(EVIDENCE_TABLES)} Parquet files, manifest.json, SHA256SUMS)")
+        return
     p = export_static(Path(a.out), include_notes=a.include_notes)
     print(f"Static report written: {p} ({p.stat().st_size / 1e6:.1f} MB) — open it in any browser, no server needed")
 
@@ -168,6 +217,7 @@ def main(argv=None):
     p = sub.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8157); p.set_defaults(fn=_serve)
     p = sub.add_parser("export"); p.add_argument("--out", default=str(C.DATA / "socrix_report.html"))
     p.add_argument("--include-notes", action="store_true", help="embed the (redacted) case notes in the report")
+    p.add_argument("--evidence", metavar="DIR", default=None, help="write a Parquet snapshot of the evidence store instead")
     p.set_defaults(fn=_export)
     a = ap.parse_args(argv)
     a.fn(a)

@@ -13,7 +13,7 @@ commit. You can expect an acknowledgement within 7 days.
 
 ## Scope
 
-SOCRIX is a Smart India Hackathon 2026 project. Only the latest commit on
+SOCRIX was built for Smart India Hackathon 2026. Only the latest commit on
 `main` is supported; there are no maintained release branches.
 
 ## Handling data safely

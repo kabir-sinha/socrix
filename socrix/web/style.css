@@ -14,7 +14,6 @@
   --page: #f7f8fa; --surface: #ffffff; --border: #dde2ea; --text: #1a2233; --muted: #4a5568;
   --primary: #0b3d6e; --on-primary: #ffffff; --tint: #e8eef6;
   --band: #0b1a2e; --band-title: #f2f4f8; --band-muted: #a9b6cc; --amber: #f0ab3d;
-  --badge-fg: #7a4d00; --badge-bg: #fdf1dc;
   --band-line: rgba(169, 182, 204, .45); --band-hover: rgba(242, 244, 248, .08); --band-field: rgba(242, 244, 248, .06);
   --ok: #16703f; --warn: #8a5a00; --bad: #a3211b;
   /* concern scale: one hue (OKLCH h=35), lightness-monotone, validated; text colour per step >= 5:1 (unchanged) */
@@ -91,7 +90,6 @@ tr.click:focus-visible td:first-child { box-shadow: inset 2px 2px 0 var(--primar
 .side .closebtn { display: none; position: absolute; right: 16px; top: 20px; padding: 4px 8px; }
 .wordmark { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: .04em; color: var(--text); text-decoration: none; display: inline-block; }
 .brand .sub { font-size: 12px; line-height: 16px; color: var(--muted); margin: 0 0 8px; }
-.badge { display: inline-block; font-size: 12px; line-height: 16px; font-weight: 500; padding: 2px 8px; border-radius: 4px; background: var(--badge-bg); color: var(--badge-fg); }
 .side nav { padding: 16px 0 24px; flex: 1; }
 .navgroup { margin: 0 0 16px; }
 .navgroup > .label { color: var(--muted); padding: 0 24px 8px; margin: 0; }

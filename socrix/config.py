@@ -27,7 +27,7 @@ SAMPLE_KEY = os.environ.get("SOCRIX_SAMPLE_KEY", "").encode() or None   # per-ru
 # The API answers only to these host names (loopback); anything else gets 400 bad_host.
 ALLOWED_HOSTS = ("127.0.0.1", "localhost", "::1")
 
-ENGINE_VERSION = "0.1.0"
+from . import __version__ as ENGINE_VERSION   # one version: socrix/__init__.py
 CATALOGUE_VERSION = "2026.09"
 
 # ---- statistics ---------------------------------------------------------------

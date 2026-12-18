@@ -13,9 +13,10 @@ const SITE = {
   event: "Smart India Hackathon 2026",
   psId: "SIH26157",
   psTitle: "Supervisory Analytics Tool for SOC Assessment (SAT-SA)",
-  psOwner: "NTRO / NCIIPC",
-  data: "Demonstration dataset (SimSOC)",
-  // the one place the demonstration-data disclosure appears on screen (site footer, print footer)
+  psOwner: "NTRO/NCIIPC",
+  builtFor: "Built for SIH26157 (problem statement from NTRO/NCIIPC)",
+  affiliation: "Not affiliated with or endorsed by NTRO, NCIIPC or MITRE.",
+  // the one synthetic-data note: site footer on screen, print footer on paper (the screen footer is not printed)
   disclosure: "Demonstration dataset (SimSOC, synthetic). Not data from any real organisation.",
 };
 
@@ -42,7 +43,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const nil = (v) => v == null || Number.isNaN(Number(v));
 const fmtIdx = (v) => (nil(v) ? "–" : Number(v).toFixed(1));                  // indices, z, concern detail: 1 decimal
 const fmtPct = (v) => (nil(v) ? "–" : (100 * v).toFixed(1) + "%");           // shares: 1 decimal
-const fmtInt = (v) => (nil(v) ? "–" : Number(v).toLocaleString("en-IN"));     // counts: en-IN separators
+const fmtInt = (v) => (nil(v) ? "–" : Number(v).toLocaleString("en-GB"));     // counts: international grouping (127,452)
 const fmtConcern = (v) => (nil(v) ? "–" : String(Math.round(v)));            // concern badges and heat cells: whole numbers
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -139,13 +140,13 @@ const NAV = [
   ["Assurance", [["overview", "Overview", "#/"], ["entities", "Entities", "#/entities"], ["indicators", "Indicators", "#/indicators"]]],
   ["Evidence", [["review-packs", "Review packs", "#/review-packs"], ["audit", "Audit & lineage", "#/audit"]]],
   ["Assessment quality", [["validation", "Validation", "#/validation"], ["method", "Method", "#/method"]]],
-  [null, [["about", "About", "#/about"]]],
+  [null, [["about", "About", "#/about"], ["privacy", "Privacy", "#/privacy"]]],
 ];
 const teamWithId = () => `${SITE.team}${SITE.teamId ? ` (ID ${SITE.teamId})` : ""}`;
 function renderShell() {
   $("idstrip").textContent = `${SITE.event} · ${SITE.psId} · ${teamWithId()} · ${SITE.institution}`;
   $("brand").innerHTML = `<a class="wordmark" href="#/">${esc(SITE.product)}</a>
-    <p class="sub">${esc(SITE.psId)} · ${esc(SITE.psOwner)}</p>
+    <p class="sub">${esc(SITE.builtFor)}</p>
     <button class="btn sm closebtn" type="button" id="closeNav" aria-label="Close navigation">${icon("close")}</button>`;
   $("nav").innerHTML = NAV.map(([label, items], gi) => `<div class="navgroup">${label ? `<p class="label" id="ng${gi}">${esc(label)}</p>` : ""}
     <ul${label ? ` aria-labelledby="ng${gi}"` : ""}>${items.map(([k, t, h]) => `<li><a href="${h}" data-nav="${k}">${esc(t)}</a></li>`).join("")}</ul></div>`).join("");
@@ -156,15 +157,15 @@ function renderFooter() {
   const m = META;
   $("foot").innerHTML = `<div class="wrap"><div class="cols">
     <div><h2 id="f1">About</h2><p>${esc(SITE.product)} (${esc(SITE.longName)}). ${esc(SITE.tagline)}.
-      Built for ${esc(SITE.psId)}, “${esc(SITE.psTitle)}”, ${esc(SITE.psOwner)}.</p></div>
+      ${esc(SITE.builtFor)}: “${esc(SITE.psTitle)}”. ${esc(SITE.affiliation)}</p></div>
     <div><h2 id="f2">Team</h2><ul><li>${esc(SITE.team)}</li>${SITE.teamId ? `<li>Team ID ${esc(SITE.teamId)}</li>` : ""}
       <li>${esc(SITE.institution)}</li><li>${esc(SITE.event)}</li></ul></div>
-    <div><h2 id="f3">Data &amp; method</h2><ul><li>${esc(SITE.data)}</li>
+    <div><h2 id="f3">Data &amp; method</h2><ul>
       <li>MITRE ATT&amp;CK Enterprise v${esc(m ? m.attack : "20.1")}</li>
       <li>Engine ${esc(m ? m.engine : "–")} · catalogue ${esc(m ? m.catalogue_version : "–")}</li>
       <li>Data as of ${esc(m && m.stamp && m.stamp.as_of ? fmtDate(m.stamp.as_of) : m ? fmtPeriod(m.latest) : "–")}</li>
       ${m && m.stamp ? `<li>Inputs SHA-256 <span class="id" title="${esc(m.stamp.inputs_sha256)}">${esc(m.stamp.inputs_sha256.slice(0, 12))}…</span> (${fmtInt(m.stamp.input_files)} files)</li>` : ""}</ul></div></div>
-    <p class="bottom">© 2026 ${esc(SITE.team)} · ${esc(SITE.disclosure)}</p></div>`;
+    <p class="bottom">© 2026 ${esc(SITE.team)} · ${esc(SITE.disclosure)} · <a href="#/privacy">Privacy</a></p></div>`;
 }
 function setNav(key) {
   document.querySelectorAll("#nav a").forEach((a) => (a.dataset.nav === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
@@ -183,7 +184,7 @@ function render(o, body) {
   $app.innerHTML = `<div class="print-only print-head"><p class="label">${esc(SITE.product)} · ${esc(SITE.longName)} · ${esc(SITE.psId)}</p><h1>${o.titleHtml || esc(o.title)}</h1>
       ${o.sub ? `<p>${esc(o.sub)}</p>` : ""}${o.stats ? `<p>${o.stats.map(([k, v]) => `${esc(k)}: ${v}`).join(" · ")}</p>` : ""}</div>
     ${body}
-    <div class="print-only print-foot">${esc(SITE.product)} · ${esc(teamWithId())} · ${esc(SITE.psId)} · Data as of ${esc(asOf)} · Printed from ${esc(location.hash || "#/")}<br>${esc(SITE.disclosure)}</div>`;
+    <div class="print-only print-foot">${esc(SITE.product)} · ${esc(teamWithId())} · ${esc(SITE.psId)} · Data as of ${esc(asOf)} · Printed from ${esc(location.hash || "#/")}<br>${esc(SITE.disclosure)} ${esc(SITE.affiliation)}</div>`;
   bindAll();
   announce(`${o.page} loaded`);
 }
@@ -754,10 +755,10 @@ async function viewAbout() {
   const T = trustItems(F);
   render({
     page: "About", nav: "about", crumbs: [["About"]], title: `About ${SITE.product}`, desc: SITE.tagline + ".",
-    stats: [["Problem statement", `<span class="id">${esc(SITE.psId)}</span>`], ["Owner", esc(SITE.psOwner)], ["Team", esc(SITE.team)], ["Indicators", fmtInt(Object.keys(CAT || {}).length)]],
+    stats: [["Problem statement", `<span class="id">${esc(SITE.psId)}</span>`], ["Problem statement from", esc(SITE.psOwner)], ["Team", esc(SITE.team)], ["Indicators", fmtInt(Object.keys(CAT || {}).length)]],
   }, `<div class="grid g2">
       <section class="card" aria-labelledby="psh"><h2 id="psh">Problem statement</h2><dl class="kv">
-        <dt>ID</dt><dd class="id">${esc(SITE.psId)}</dd><dt>Title</dt><dd>${esc(SITE.psTitle)}</dd><dt>Owner</dt><dd>${esc(SITE.psOwner)}</dd><dt>Event</dt><dd>${esc(SITE.event)}</dd></dl></section>
+        <dt>ID</dt><dd class="id">${esc(SITE.psId)}</dd><dt>Title</dt><dd>${esc(SITE.psTitle)}</dd><dt>Problem statement from</dt><dd>${esc(SITE.psOwner)}</dd><dt>Event</dt><dd>${esc(SITE.event)}</dd></dl></section>
       <section class="card" aria-labelledby="wdh"><h2 id="wdh">What ${esc(SITE.product)} does</h2><ul class="steps">
         <li>Reads the records SOCs already keep (alerts, cases, workflow steps, escalations, asset lists) from periodic submissions — no live access and no SIEM.</li>
         <li>Finds where security operations are weak or silent, compared with peers and policy, and explains each finding in one plain sentence.</li>
@@ -776,6 +777,21 @@ async function viewAbout() {
       <section class="card" aria-labelledby="teh"><h2 id="teh">Team</h2><dl class="kv">
         <dt>Team</dt><dd>${esc(SITE.team)}</dd>${SITE.teamId ? `<dt>Team ID</dt><dd class="tnum">${esc(SITE.teamId)}</dd>` : ""}<dt>Institution</dt><dd>${esc(SITE.institution)}</dd><dt>Product</dt><dd>${esc(SITE.product)} — ${esc(SITE.longName)}</dd></dl></section>
     </div>`);
+}
+
+function viewPrivacy() {
+  render({
+    page: "Privacy", nav: "privacy", crumbs: [["Privacy"]], title: "Privacy",
+    desc: "What this page stores and sends.",
+  }, `<section class="card" aria-labelledby="pvh"><h2 id="pvh">This page</h2><ul class="steps">
+      <li>One item is stored in your browser: the theme you choose (localStorage key <code>socrix-theme</code>). Nothing else is stored and no cookies are set.</li>
+      <li>The page makes no requests to other sites. The offline report carries all of its data, styles and fonts inside the file, and its content security policy blocks every network connection.</li>
+      <li>Run locally, the dashboard talks only to its own server on 127.0.0.1.</li>
+      <li>Hosted on GitHub Pages, the page is served by GitHub, which may log visitor IP addresses under its own privacy statement.</li></ul></section>
+    <section class="card section" aria-labelledby="pdh"><h2 id="pdh">The data shown</h2>
+      <p>The figures come from the demonstration dataset named at the foot of every page. Analyst names are replaced with keyed pseudonyms at intake, and case notes are redacted and left out of the offline report.</p></section>
+    <section class="card section" aria-labelledby="pah"><h2 id="pah">Accessibility</h2>
+      <p>The dashboard aims to meet WCAG 2.2 AA in light and dark themes.</p></section>`);
 }
 
 /* ---------- theme toggle (persisted as socrix-theme) ---------- */
@@ -888,6 +904,7 @@ async function route() {
     else if (p[0] === "validation") await viewValidation();
     else if (p[0] === "method") await viewMethod();
     else if (p[0] === "about") await viewAbout();
+    else if (p[0] === "privacy") viewPrivacy();
     else await viewOverview(q);
   } catch (err) {
     errorView(err);
