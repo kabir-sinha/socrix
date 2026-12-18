@@ -167,7 +167,7 @@ def _entity_period(entity: str, period: str, pool: list[str], seed: int) -> dict
     return {"alerts": alerts, "cases": pd.DataFrame(cases), "workflow": pd.DataFrame(wf),
             "escalations": pd.DataFrame(esc, columns=["case_id", "ts", "to_tier"]), "assets": assets,
             "profile": {"entity_id": entity, "sector": sector, "size_band": "Large", "declared_24x7": True,
-                        "dialect": "canonical" if sector == "Power" else "vendorB"}}
+                        "dialect": "canonical" if sector == "Power" else "vendorB", "dataset": "simsoc-synthetic"}}
 
 
 def _write_vendor_b(alerts: pd.DataFrame, path: Path) -> None:

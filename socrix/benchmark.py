@@ -14,6 +14,7 @@ Grading unit = (entity, period, indicator) finding.
 from __future__ import annotations
 import json
 import duckdb
+from .files import atomic_write_text
 from . import config as C
 
 # Weaknesses that genuinely co-manifest (same underlying behaviour, different lens).
@@ -69,7 +70,7 @@ def run(db_path=C.DB_PATH, gt_path=C.DATA / "ground_truth.json") -> dict:
         missed_list=[list(k) for k in fn], fp_list=[list(k) for k in fp], related_list=[list(k) for k in related],
         clean_entities=gt["clean_entities"],
     )
-    (C.DATA / "benchmark.json").write_text(json.dumps(out, indent=1))
+    atomic_write_text(C.DATA / "benchmark.json", json.dumps(out, indent=1))
     return out
 
 

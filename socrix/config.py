@@ -12,8 +12,17 @@ RESULTS = DATA / "results.json"
 AUDIT_LOG = DATA / "audit_log.jsonl"
 ATTACK_REF = REFERENCE / "attack_ref_v20_1.json"
 
-# Pseudonymisation key, supplied from outside the repository. The built-in value serves the synthetic demonstration only.
-PSEUDONYM_KEY = os.environ.get("SOCRIX_PSEUDONYM_KEY", "demo-key-change-me").encode()
+# Pseudonymisation key. The built-in value serves the synthetic demonstration only; intake refuses
+# any submission not marked synthetic while it is in use. Supply SOCRIX_PSEUDONYM_KEY from outside the repository.
+DEMO_PSEUDONYM_KEY = b"demo-key-change-me"
+PSEUDONYM_KEY = os.environ.get("SOCRIX_PSEUDONYM_KEY", "").encode() or DEMO_PSEUDONYM_KEY
+
+# Optional keys, both read from the environment and never stored with the code.
+AUDIT_KEY = os.environ.get("SOCRIX_AUDIT_KEY", "").encode() or None     # HMAC-seals the audit chain
+SAMPLE_KEY = os.environ.get("SOCRIX_SAMPLE_KEY", "").encode() or None   # per-run review-pack sampling seed
+
+# The API answers only to these host names (loopback); anything else gets 400 bad_host.
+ALLOWED_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 ENGINE_VERSION = "0.1.0"
 CATALOGUE_VERSION = "2026.09"

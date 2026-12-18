@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 @pytest.fixture(scope="module")
 def client(built):
     from socrix.api import app
-    return TestClient(app)
+    return TestClient(app, base_url="http://127.0.0.1")
 
 
 ENDPOINTS = ["/", "/static/app.js", "/static/style.css", "/api/meta", "/api/overview", "/api/entity/PWR-03",

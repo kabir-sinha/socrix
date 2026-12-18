@@ -1,12 +1,13 @@
 """End-to-end run: DuckDB evidence -> indicators -> scores -> SAI/findings/uncertainty -> review packs -> results.json.
 Every run is recorded in the hash-chained audit log with the engine/catalogue versions and input receipts."""
 from __future__ import annotations
-import json, math
+import hashlib, hmac, json, math, secrets
 import duckdb
 import numpy as np
 import pandas as pd
 from . import attack, config as C, indicators as I, scoring as SC, prioritise as P
-from .audit import audit
+from .audit import audit, head
+from .files import atomic_write_text
 
 
 def load(db_path=C.DB_PATH) -> dict[str, pd.DataFrame]:
@@ -31,6 +32,23 @@ def _clean(o):
     return o
 
 
+def receipts_digest(sha256s) -> str:
+    """SHA-256 over every receipt hash (sorted, one per line) and their count: binds a score run to all its inputs."""
+    hs = sorted(str(h) for h in sha256s)
+    return hashlib.sha256(("\n".join(hs) + f"\n{len(hs)}").encode()).hexdigest()
+
+
+def sample_seeds(entities, key: bytes | None = None) -> tuple[dict, dict]:
+    """Review-pack sampling seed per entity. Without a key: the fixed demonstration seed, so the demo is
+    reproducible. With SOCRIX_SAMPLE_KEY: HMAC(key, run id + entity) with a fresh random run id, so the
+    control sample cannot be predicted before the run; the run id is recorded in the audit log."""
+    if not key:
+        return {e: C.RANDOM_SEED for e in entities}, dict(mode="fixed", seed=C.RANDOM_SEED)
+    run_id = secrets.token_hex(8)
+    seeds = {e: int(hmac.new(key, f"{run_id}:{e}".encode(), hashlib.sha256).hexdigest()[:16], 16) for e in entities}
+    return seeds, dict(mode="keyed", run_id=run_id)
+
+
 def run(db_path=C.DB_PATH) -> dict:
     data = load(db_path)
     ind_rows = I.compute_all(data)
@@ -46,6 +64,7 @@ def run(db_path=C.DB_PATH) -> dict:
     al = data["alerts"]
     sc_by_e = {k: g for k, g in sc.groupby("entity_id")}
     al_by_ep = {k: g for k, g in al.groupby(["entity_id", "period"])}
+    seeds, sampling = sample_seeds(sorted(es.entity_id.unique()), C.SAMPLE_KEY)
     for e in sorted(es.entity_id.unique()):
         e_rows = es[es.entity_id == e].sort_values("period")
         cur = e_rows[e_rows.period == latest].iloc[0]
@@ -68,7 +87,7 @@ def run(db_path=C.DB_PATH) -> dict:
             history={iid: [dict(period=r.period, value=r.value, concern=r.concern)
                            for r in sc_e[sc_e.indicator == iid].sort_values("period").itertuples()]
                      for iid in I.catalogue()},
-            review_pack=P.review_pack(sce, budget=20, all_alerts=a_ids),
+            review_pack=P.review_pack(sce, budget=20, seed=seeds[e], all_alerts=a_ids),
             controls=P.control_ranking(al_e, noinv, nonen),
         )
     # peer distributions for the indicator view
@@ -87,7 +106,6 @@ def run(db_path=C.DB_PATH) -> dict:
         receipts=receipts[["submission_id", "file", "sha256", "rows"]].to_dict("records"),
     )
     results = _clean(results)
-    C.RESULTS.write_text(json.dumps(results, default=str))
     # persist scores for SQL access / lineage
     con = duckdb.connect(str(db_path)); con.execute("SET TimeZone='UTC'")
     flat = sc.drop(columns=["evidence"]).copy()
@@ -102,6 +120,8 @@ def run(db_path=C.DB_PATH) -> dict:
     con.register("tmp", ev); con.execute("CREATE TABLE indicator_evidence AS SELECT * FROM tmp"); con.unregister("tmp")
     con.close()
     top = sorted(entities.values(), key=lambda x: -(x["sai"] or 0))[:5]
-    audit("score_run", dict(latest=latest, receipts_sha256=sorted(receipts.sha256.tolist())[:3] + ["..."],
-                            top=[(t["entity_id"], round(t["sai"] or 0, 1)) for t in top]))
+    audit("score_run", dict(latest=latest, receipts=len(receipts), receipts_digest=receipts_digest(receipts.sha256),
+                            sampling=sampling, top=[(t["entity_id"], round(t["sai"] or 0, 1)) for t in top]))
+    results["meta"]["audit"] = head()       # chain head and entry count right after this run's entry
+    atomic_write_text(C.RESULTS, json.dumps(results, default=str))
     return results

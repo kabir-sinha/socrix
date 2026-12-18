@@ -77,7 +77,7 @@ async function get(path) {
   try { r = await fetch(path); } catch (e) { const err = new Error("offline"); err.offline = true; throw err; }
   if (!r.ok) {
     let msg = r.statusText;
-    try { msg = (await r.json()).detail || msg; } catch (e) { /* not JSON */ }
+    try { msg = (await r.json()).message || msg; } catch (e) { /* not JSON */ }
     const err = new Error(msg); err.status = r.status; throw err;
   }
   return (cache[path] = await r.json());
@@ -316,8 +316,9 @@ const concernKey = () => `<div class="key" role="group" aria-label="Concern scal
   <span class="kstep last"><i style="background:var(--c4)"></i><b class="kt">75–100 severe finding</b></span><span class="kna"><i style="background:var(--na)"></i>not assessed</span></div>`;
 const findingChips = (codes, e) => codes.length ? codes.map((f) => e ? `<a class="chip bad" href="#/e/${enc(e)}/i/${enc(f)}">${esc(f)}</a>` : `<span class="chip bad">${esc(f)}</span>`).join("")
   : '<span class="chip ok txt">none</span>';
+const csvCell = (v) => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };   // formula guard, as the server
 function packCsv(e, pack) {                   // same columns as /api/entity/{e}/review-pack.csv (static report has no server)
-  const q = (v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+  const q = (v) => { const s = csvCell(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const rows = [["entity_id", "alert_id", "reason", "concern", "reviewer_verdict", "reviewer_notes"]];
   pack.items.forEach((it) => rows.push([e, it.alert_id, it.reason, it.concern ?? "", "", ""]));
   (pack.checklist || []).forEach((ck) => ck.items.forEach((item) => rows.push([e, item, `checklist:${ck.indicator}`, "", "", ""])));

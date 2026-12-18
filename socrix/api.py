@@ -10,26 +10,112 @@ Levels of drill-down (D0 -> D7):
   D6 /api/case/{alert_id}                  single-case timeline: alert -> case -> workflow -> escalation
   D7 /api/lineage/{alert_id}               submission, file, row number, SHA-256 receipt of the source
   +  /api/benchmark, /api/rejects, /api/audit/verify, /api/meta
+
+GET only. Answers only to loopback host names. Errors carry a fixed reason code and a fixed message;
+they never echo the request or exception text.
 """
 from __future__ import annotations
-import csv, io, json
+import base64, csv, hashlib, io, json, re
 from pathlib import Path
 import duckdb
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import config as C
 from .audit import audit, verify
 
 WEB = Path(__file__).parent / "web"
-app = FastAPI(title="SOCRIX", version=C.ENGINE_VERSION, docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="SOCRIX", version=C.ENGINE_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
 _cache: dict = {}
+
+# ---- errors: fixed reason codes, fixed messages ---------------------------------------------------------
+ERRORS = {
+    "no_score_run": (503, "No score run yet. Run: socrix demo"),
+    "no_benchmark": (404, "No benchmark yet. Run: socrix bench"),
+    "unknown_entity": (404, "Unknown entity."),
+    "unknown_indicator": (404, "Unknown indicator."),
+    "unknown_period": (404, "Unknown period."),
+    "unknown_alert": (404, "Unknown alert."),
+    "not_found": (404, "Not found."),
+    "method_not_allowed": (405, "Method not allowed. The API is read-only."),
+    "invalid_parameter": (422, "Invalid parameter."),
+    "bad_host": (400, "Host not allowed. Use 127.0.0.1, localhost or [::1]."),
+    "cross_site": (403, "Cross-site request refused."),
+    "internal_error": (500, "Internal error."),
+}
+_BY_STATUS = {404: "not_found", 405: "method_not_allowed", 422: "invalid_parameter"}
+
+
+def fail(code: str):
+    raise HTTPException(ERRORS[code][0], code)
+
+
+def _error(code: str) -> JSONResponse:
+    status, message = ERRORS[code]
+    return JSONResponse({"code": code, "message": message}, status_code=status, headers=SECURITY_HEADERS)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _http_error(request: Request, exc: StarletteHTTPException):
+    code = exc.detail if exc.detail in ERRORS else _BY_STATUS.get(exc.status_code, "internal_error")
+    return _error(code)
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(request: Request, exc: RequestValidationError):
+    return _error("invalid_parameter")
+
+
+@app.exception_handler(Exception)
+async def _server_error(request: Request, exc: Exception):
+    return _error("internal_error")
+
+
+# ---- host allow-list, cross-site refusal, security headers ----------------------------------------------
+def script_hashes(html: str) -> list[str]:
+    """CSP source expressions for every inline <script> body in a page."""
+    return ["'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()
+            for m in re.findall(r"<script>(.*?)</script>", html, flags=re.S)]
+
+
+SERVER_CSP = "; ".join([
+    "default-src 'none'",
+    "script-src 'self' " + " ".join(script_hashes((WEB / "index.html").read_text())),
+    "style-src 'self'", "style-src-attr 'unsafe-inline'", "font-src 'self'", "img-src 'self'",
+    "connect-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+])
+SECURITY_HEADERS = {"Content-Security-Policy": SERVER_CSP, "X-Content-Type-Options": "nosniff",
+                    "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Cache-Control": "no-store"}
+AUDIT_WRITING = re.compile(r"^/api/entity/[^/]+/review-pack\.csv$")   # endpoints that append to the audit log
+
+
+def host_name(header: str) -> str:
+    """Host header without its port; IPv6 literals without brackets."""
+    h = header.strip().lower()
+    if h.startswith("["):
+        return h[1:h.find("]")] if "]" in h else ""
+    return h.rsplit(":", 1)[0] if h.count(":") == 1 else h
+
+
+@app.middleware("http")
+async def _guard(request: Request, call_next):
+    if host_name(request.headers.get("host", "")) not in C.ALLOWED_HOSTS:
+        return _error("bad_host")
+    site = request.headers.get("sec-fetch-site")
+    if site is not None and site not in ("same-origin", "none") and AUDIT_WRITING.match(request.url.path):
+        return _error("cross_site")
+    response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    return response
 
 
 def results() -> dict:
     p = C.RESULTS
     if not p.exists():
-        raise HTTPException(503, "No score run yet. Run: socrix demo")
+        fail("no_score_run")
     mtime = p.stat().st_mtime
     if _cache.get("mtime") != mtime:
         _cache.update(mtime=mtime, data=json.loads(p.read_text()))
@@ -45,7 +131,7 @@ def _db():
 def _entity(e: str) -> dict:
     r = results()
     if e not in r["entities"]:
-        raise HTTPException(404, f"unknown entity {e}")
+        fail("unknown_entity")
     return r["entities"][e]
 
 
@@ -82,7 +168,7 @@ def indicator(e: str, i: str):
     x = _entity(e)
     r = results()
     if i not in x["indicators"]:
-        raise HTTPException(404, f"unknown indicator {i}")
+        fail("unknown_indicator")
     latest = r["meta"]["latest"]
     return dict(entity_id=e, detail=x["indicators"][i], method=r["catalogue"][i],
                 history=x["history"].get(i, []), distribution=r["distributions"].get(i, {}).get(latest, []))
@@ -92,11 +178,11 @@ def indicator(e: str, i: str):
 def evidence(e: str, i: str, period: str | None = None, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=500)):
     x = _entity(e)                                   # 404 for unknown entity
     if i not in x["indicators"]:
-        raise HTTPException(404, f"unknown indicator {i}")
+        fail("unknown_indicator")
     r = results()
     period = period or r["meta"]["latest"]
     if period not in r["meta"]["periods"]:
-        raise HTTPException(404, f"unknown period {period}")
+        fail("unknown_period")
     con = _db()
     try:
         total = con.execute("SELECT count(*) FROM indicator_evidence WHERE entity_id=? AND period=? AND indicator=?",
@@ -124,17 +210,24 @@ def review_pack(e: str):
     return _entity(e)["review_pack"]
 
 
+def csv_cell(v) -> str:
+    """Spreadsheet formula guard: a cell that starts with = + - @ tab or CR gets a leading apostrophe."""
+    s = "" if v is None else str(v)
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
+
+
 @app.get("/api/entity/{e}/review-pack.csv", response_class=PlainTextResponse)
 def review_pack_csv(e: str):
     pack = _entity(e)["review_pack"]
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["entity_id", "alert_id", "reason", "concern", "reviewer_verdict", "reviewer_notes"])
+    row = lambda cells: w.writerow([csv_cell(c) for c in cells])
+    row(["entity_id", "alert_id", "reason", "concern", "reviewer_verdict", "reviewer_notes"])
     for it in pack["items"]:
-        w.writerow([e, it["alert_id"], it["reason"], it.get("concern", ""), "", ""])
+        row([e, it["alert_id"], it["reason"], it.get("concern", ""), "", ""])
     for ck in pack.get("checklist", []):
         for item in ck["items"]:
-            w.writerow([e, item, f"checklist:{ck['indicator']}", "", "", ""])
+            row([e, item, f"checklist:{ck['indicator']}", "", "", ""])
     audit("review_pack_export", dict(entity=e, items=len(pack["items"])))
     return PlainTextResponse(buf.getvalue(), media_type="text/csv",
                              headers={"Content-Disposition": f'attachment; filename="socrix_review_pack_{e}.csv"'})
@@ -151,7 +244,7 @@ def case(alert_id: str):
     try:
         a = _rows(con, "SELECT * FROM alerts WHERE alert_id=?", [alert_id])
         if not a:
-            raise HTTPException(404, "unknown alert")
+            fail("unknown_alert")
         c = _rows(con, "SELECT * FROM cases WHERE alert_id=?", [alert_id])
         cid = c[0]["case_id"] if c else None
         wf = _rows(con, "SELECT ts, action, actor FROM workflow WHERE case_id=? ORDER BY ts", [cid]) if cid else []
@@ -182,7 +275,7 @@ def lineage(alert_id: str):
     try:
         a = _rows(con, "SELECT alert_id, entity_id, period, submission_id, source_file, source_row FROM alerts WHERE alert_id=?", [alert_id])
         if not a:
-            raise HTTPException(404, "unknown alert")
+            fail("unknown_alert")
         rec = _rows(con, "SELECT file, sha256, rows, received_at FROM receipts WHERE submission_id=?", [a[0]["submission_id"]])
         rej = con.execute("SELECT count(*) FROM rejects WHERE submission_id=?", [a[0]["submission_id"]]).fetchone()[0]
     finally:
@@ -196,7 +289,7 @@ def lineage(alert_id: str):
 def benchmark():
     p = C.DATA / "benchmark.json"
     if not p.exists():
-        raise HTTPException(404, "no benchmark yet. Run: socrix bench")
+        fail("no_benchmark")
     return json.loads(p.read_text())
 
 

@@ -73,7 +73,33 @@ def _validate(table: str, df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]
     return valid, rejected
 
 
+SYNTHETIC_MARK = "simsoc-synthetic"
+
+
+class IntakeRefused(Exception):
+    """Raised before anything is loaded or deleted. `code` is a fixed reason code."""
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def _check_key(sub_dir: Path) -> None:
+    """The built-in demonstration key may pseudonymise only synthetic submissions."""
+    if C.PSEUDONYM_KEY != C.DEMO_PSEUDONYM_KEY:
+        return
+    for prof in sorted(sub_dir.glob("*/*/profile.json")):
+        try:
+            mark = json.loads(prof.read_text()).get("dataset")
+        except (ValueError, AttributeError):
+            mark = None
+        if mark != SYNTHETIC_MARK:
+            audit("ingest_refused", dict(code="demo_key_with_non_synthetic_data"))
+            raise IntakeRefused("demo_key_with_non_synthetic_data",
+                                "Submissions not marked synthetic need SOCRIX_PSEUDONYM_KEY set to a private key.")
+
+
 def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
+    _check_key(sub_dir)
     if db_path.exists():
         db_path.unlink()
     con = duckdb.connect(str(db_path)); con.execute("SET TimeZone='UTC'")

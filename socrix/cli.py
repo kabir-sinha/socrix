@@ -10,9 +10,10 @@
   socrix verify     check the hash-chained audit log
 """
 from __future__ import annotations
-import argparse, base64, json, re, sys, time
+import argparse, base64, hashlib, ipaddress, json, re, sys, time
 from pathlib import Path
 from . import config as C
+from .files import atomic_write_text
 
 
 def _gen(a):
@@ -23,7 +24,11 @@ def _gen(a):
 
 def _ingest(a):
     from . import intake
-    s = intake.ingest(Path(a.submissions) if getattr(a, "submissions", None) else C.SUBMISSIONS, C.DB_PATH)
+    try:
+        s = intake.ingest(Path(a.submissions) if getattr(a, "submissions", None) else C.SUBMISSIONS, C.DB_PATH)
+    except intake.IntakeRefused as err:
+        print(f"Refused ({err.code}): {err}", file=sys.stderr)
+        sys.exit(2)
     print("Loaded:", ", ".join(f"{k} {v:,}" for k, v in s.items()))
 
 
@@ -42,9 +47,22 @@ def _bench(a):
     print(benchmark.report(benchmark.run()))
 
 
+def is_loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
+
+
 def _serve(a):
     import uvicorn
-    print(f"SOCRIX dashboard: http://{a.host}:{a.port}   (API docs: /api/docs)   Ctrl+C to stop")
+    if not is_loopback(a.host):
+        print(f"Warning: binding to {a.host} makes the dashboard reachable from other machines. "
+              "Requests are still answered only for the host names 127.0.0.1, localhost and [::1].", file=sys.stderr)
+    shown = f"[{a.host}]" if ":" in a.host else a.host
+    print(f"SOCRIX dashboard: http://{shown}:{a.port}   Ctrl+C to stop")
     uvicorn.run("socrix.api:app", host=a.host, port=a.port, log_level="warning")
 
 
@@ -53,6 +71,26 @@ def _verify(a):
     ok, n = verify()
     print(f"Audit chain {'INTACT' if ok else 'BROKEN at entry ' + str(n)} ({n} entries)")
     sys.exit(0 if ok else 1)
+
+
+def embed_json(data) -> str:
+    """JSON safe inside an inline <script>: every <, > and & is escaped, so no payload can close the element."""
+    return (json.dumps(data, default=str, separators=(",", ":"))
+            .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+
+
+def _sha(body: str) -> str:
+    return "'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+
+
+def csp_meta(html: str) -> str:
+    """CSP for the offline report: only the page's own inline scripts and style element (by hash), no network."""
+    scripts = [_sha(b) for b in re.findall(r"<script>(.*?)</script>", html, flags=re.S)]
+    styles = [_sha(b) for b in re.findall(r"<style>(.*?)</style>", html, flags=re.S)]
+    policy = "; ".join(["default-src 'none'", "script-src " + " ".join(scripts), "style-src " + " ".join(styles),
+                        "style-src-attr 'unsafe-inline'", "font-src data:", "img-src data:", "connect-src 'none'",
+                        "base-uri 'none'", "form-action 'none'"])
+    return f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
 
 
 def export_static(out: Path, evidence_rows: int = 25) -> Path:
@@ -88,11 +126,12 @@ def export_static(out: Path, evidence_rows: int = 25) -> Path:
                  lambda m: 'url("data:font/woff2;base64,' + base64.b64encode((web / "fonts" / m.group(1)).read_bytes()).decode() + '")',
                  (web / "style.css").read_text())
     html = html.replace("<!--SOCRIX_STATIC_CSS-->", f"<style>{css}</style>")
-    payload = json.dumps(data, default=str, separators=(",", ":")).replace("</", "<\\/")
+    payload = embed_json(data)
     html = html.replace("<!--SOCRIX_STATIC_DATA-->", f"<script>window.SOCRIX_DATA={payload};</script>")
     html = html.replace('<script src="static/app.js"></script>', "")
     html = html.replace("<!--SOCRIX_STATIC_JS-->", f"<script>{(web / 'app.js').read_text()}</script>")
-    out.write_text(html)
+    html = html.replace("<head>\n", "<head>\n" + csp_meta(html) + '\n<meta name="referrer" content="no-referrer">\n', 1)
+    atomic_write_text(out, html)
     audit("static_export", dict(file=out.name, bytes=len(html), cases=len(alert_ids)))
     return out
 
