@@ -1,0 +1,118 @@
+name: CI
+
+# Tests on the oldest and newest supported Python, a dependency audit, and two privacy scans:
+# the repository's privacy guard and gitleaks (built from a pinned commit). Pull requests and pushes
+# scan only their own commits; a weekly run scans the whole history.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  TZ: UTC
+
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install (hash-pinned)
+        run: |
+          python -m pip install --require-hashes -r requirements/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider
+      - name: Dependency audit
+        if: matrix.python-version == '3.12'
+        run: python -m pip_audit --strict --disable-pip --require-hashes -r requirements/ci.txt   # audits the pins; installs nothing
+
+  privacy-guard:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Scan the files
+        env:
+          PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
+        run: python scripts/privacy_guard.py tree
+      - name: Scan the commits
+        env:
+          PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) FROM="$(git merge-base "$PR_BASE" HEAD)" ;;
+            push) FROM="$PUSH_BEFORE" ;;
+            *) FROM="" ;;
+          esac
+          if [ -z "$FROM" ]; then
+            python scripts/privacy_guard.py history     # weekly or manual: every commit
+          else
+            python scripts/privacy_guard.py commits --from "$FROM" --to HEAD   # an all-zero or unknown base means every commit
+          fi
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.24.11"
+          cache: false
+      - name: Build gitleaks v8.30.1 from its tagged commit
+        run: go install github.com/zricethezav/gitleaks/v8@83d9cd684c87d95d656c1458ef04895a7f1cbd8e
+      - name: Scan
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          GL="$(go env GOPATH)/bin/gitleaks"
+          case "$EVENT" in
+            pull_request) FROM="$(git merge-base "$PR_BASE" HEAD)" ;;
+            push) FROM="$PUSH_BEFORE" ;;
+            *) FROM="" ;;
+          esac
+          # root-commit handling: no base, an all-zero base or a base not in this clone means the whole history
+          if [ -z "$FROM" ] || [ -z "${FROM//0/}" ] || ! git cat-file -e "$FROM^{commit}" 2>/dev/null; then
+            "$GL" git --no-banner --redact --exit-code 1 .
+          else
+            "$GL" git --no-banner --redact --exit-code 1 --log-opts="$FROM..HEAD" .
+          fi
+          "$GL" dir --no-banner --redact --exit-code 1 .

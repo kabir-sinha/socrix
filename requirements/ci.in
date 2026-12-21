@@ -1,0 +1,5 @@
+# CI-only tools, on top of the package and its [dev] extra (pyproject.toml).
+# Rebuild requirements/ci.txt with:
+#   pip-compile --generate-hashes --allow-unsafe --no-header --extra dev --output-file requirements/ci.txt pyproject.toml requirements/ci.in
+pip-audit
+setuptools

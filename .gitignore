@@ -1,9 +1,18 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
 *.egg-info/
+build/
+dist/
 .pytest_cache/
+
+# Written by socrix (demo data, evidence store, reports, site)
 data/*
 !data/reference/
 *.duckdb
+_site/
+
+# Private local files (term list, denylist) and folder metadata
+*.local
 .DS_Store

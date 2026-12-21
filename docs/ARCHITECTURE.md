@@ -1,7 +1,7 @@
 # SOCRIX: Architecture (2 pages)
 
 ## 1. Problem → design constraints (SIH26157)
-NCIIPC needs to know whether each CSE's SOC is actually working, not just whether it exists. It has to do this from submitted records, with no live access, no SIEM, no real-time collection, and no external AI. Every conclusion must be explainable and traceable, and must hold up against expert manual review.
+A supervisor needs to know whether each CSE's SOC is actually working, not just whether it exists. It has to do this from submitted records, with no live access, no SIEM, no real-time collection, and no external AI. Every conclusion must be explainable and traceable, and must hold up against expert manual review.
 
 This gives SOCRIX five rules:
 1. **Evidence first.** Every number links to its rows.
@@ -14,7 +14,7 @@ This gives SOCRIX five rules:
 
 | Block | Module | What it guarantees |
 |---|---|---|
-| B1 Intake | `intake.py`, `schema.py` | SHA-256 receipt per file; vendor dialect → canonical; validation with a reason per rejected row; nothing silently dropped (submitted = loaded + rejected, tested); referential integrity (orphans → reject log); HMAC-SHA256 pseudonyms (stable within a CSE, unlinkable across CSEs) |
+| B1 Intake | `intake.py`, `schema.py` | SHA-256 receipt per file; vendor dialect → canonical; validation with a reason per rejected row; nothing silently dropped (submitted = loaded + rejected, tested); entity-scoped IDs; duplicates and orphans → reject log; HMAC-SHA256 pseudonyms (stable within a CSE, unlinkable across CSEs); notes redacted |
 | B2 Evidence store | DuckDB (`data/socrix.duckdb`) | Lineage columns on every row (`submission_id`, `source_file`, `source_row`); UTC everywhere |
 | B3 Indicators | `indicators.py`, `catalogue.yaml` | 12 indicators, each with direction, unit, minimum n, track (peer / peer+policy) and brief reference |
 | B4 Reference | `attack.py`, `data/reference/` | ATT&CK Enterprise v20.1 (bundle SHA-256 `539a843a…b910b5`, pinned in `scripts/build_attack_ref.py`): 15 tactics (incl. TA0005 Stealth, TA0112 Defense Impairment); technique → tactics; sub-technique falls back to base |
@@ -22,9 +22,9 @@ This gives SOCRIX five rules:
 | B6 Uncertainty | `scoring.rank_stability` | Dirichlet(1) weights × p ∈ {1,2,3,6} → rank range, P(rank 1), P(top 3) |
 | B7 Explanations | `prioritise.explain` | Fixed templates: count, conservative rate, peer median, modified z, baseline, policy rule |
 | B8 Prioritisation | `prioritise.py` | Review pack (80% targeted by concern, 20% random control) + checklist; weakest-handled detectors |
-| B9 Audit | `audit.py` | Hash-chained JSONL (ingest, score runs, exports); `socrix verify`; tamper test |
-| B10 Delivery | `api.py`, `web/`, `cli.py` | Read-only API, D0–D7 dashboard with no CDN, single-file static report |
-| Validation | `benchmark.py`, `simsoc.py` | Blind grading against planted ground truth; multi-seed sweep |
+| B9 Audit | `audit.py` | Hash-chained JSONL, locked and synced (ingest, score runs, exports); optional HMAC key; chain head and a digest of every receipt bound into each run; data stamp (as-of date, input SHA-256, versions) |
+| B10 Delivery | `api.py`, `web/`, `cli.py` | Read-only API (loopback host names, CSP, fixed error codes); D0–D7 dashboard with no CDN; single-file report; static site; Parquet evidence snapshot |
+| Validation | `benchmark.py`, `simsoc.py`, `golden.py` | Blind grading against planted ground truth; multi-seed sweep; `socrix verify` (golden numbers, independent check, audit chain) |
 
 ## 3. Scoring method
 - **Rates:** Wilson 95% lower bound, so small samples can't look extreme.
@@ -36,7 +36,7 @@ This gives SOCRIX five rules:
   - **EG-03:** 50 if the conservative non-escalation rate is > 10%.
   - **NS-08:** 60 if the conservative reject rate is > 5%.
 - **Aggregation:** power mean with p = 3 over indicators into areas, and over areas into the SAI. This limits compensability (OECD/JRC composite-indicator guidance), so one serious weakness is not averaged away.
-- **Findings and coverage:** a finding is concern ≥ 50. Coverage is the number of the 8 capability areas with assessed evidence; Cyber Resilience is outside the current catalogue, so it shows as 7/8.
+- **Findings and coverage:** a finding is concern ≥ 50. Coverage is the number of the 8 capability areas with assessed evidence; Cyber Resilience has no indicator in this catalogue, so it shows as 7/8.
 
 ## 4. Indicator catalogue
 
@@ -58,6 +58,9 @@ This gives SOCRIX five rules:
 \* Judged only on cases that have workflow records. Cases with no records at all are NS-03.
 
 ## 5. Security and operating environment
-- Localhost bind by default; read-only API; no outbound calls; no CDN; no AI model.
-- The pseudonym key comes from `SOCRIX_PSEUDONYM_KEY`, supplied from outside the repository.
-- Everything runs on a single laptop: 41k alerts and 166k workflow rows score in 2.3 seconds; 3× that volume (48 CSEs) scores in under 9 seconds, with peak memory under 1 GB for the full run (docs/VALIDATION.md §5.4).
+- Loopback bind by default; read-only API; no outbound calls; no CDN; no AI model.
+- The pseudonym key comes from `SOCRIX_PSEUDONYM_KEY`, supplied from outside the repository; the built-in key serves only synthetic data.
+- Everything runs on a single laptop: {{ALERTS_16}} alerts and {{WORKFLOW_16}} workflow rows score in {{T16}} s; 3× that volume (48 CSEs) in {{T48}} s, peak memory {{MEM48}} GB (docs/VALIDATION.md §5.4).
+
+## 6. References
+Wilson (1927), J. Am. Stat. Assoc. 22:209; Iglewicz and Hoaglin (1993), *How to Detect and Handle Outliers*, ASQC; NIST/SEMATECH e-Handbook of Statistical Methods, "Detection of Outliers"; OECD/JRC (2008), *Handbook on Constructing Composite Indicators*; MITRE ATT&CK Enterprise v20.1.

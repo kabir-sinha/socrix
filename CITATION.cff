@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use SOCRIX, cite it as below."
+title: "SOCRIX"
+type: software
+authors:
+  - given-names: Kabir
+    family-names: Sinha
+repository-code: "https://github.com/kabir-sinha/socrix"
+license: Apache-2.0
+version: 1.0.0
+date-released: "{{RELEASE_DATE}}"
+keywords:
+  - security operations centre
+  - assurance
+  - supervisory analytics
+  - MITRE ATT&CK
+  - Smart India Hackathon

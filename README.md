@@ -1,94 +1,132 @@
 # SOCRIX
 
-[![Tests](https://github.com/kabir-sinha/socrix/actions/workflows/tests.yml/badge.svg)](https://github.com/kabir-sinha/socrix/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/Python-3.11%E2%80%933.13-3776AB?logo=python&logoColor=white)
-![Offline](https://img.shields.io/badge/runs-fully%20offline%20%C2%B7%20air--gapped-2ea44f)
-![SIH 2026](https://img.shields.io/badge/SIH%202026-SIH26157-orange)
+Live demonstration: https://kabir-sinha.github.io/socrix/ (demonstration dataset, runs in the browser, no data leaves the page)
 
-**SOC assurance analytics (SIH 2026 · SIH26157, problem statement from NTRO/NCIIPC)**
+Supervisory analytics for security operations centre (SOC) assurance across critical sectors, built for Smart India Hackathon 2026 (SIH26157, problem statement from NTRO/NCIIPC).
 
-SOCRIX reads the records security operations centres already keep (alerts, cases, workflow steps, escalations, asset lists), finds where operations are weak or silent, and explains each weakness in plain words, with the exact rows behind the number. It is not a SOC or SIEM: it runs fully offline and air-gapped on one laptop, with no external AI.
+[![CI](https://github.com/kabir-sinha/socrix/actions/workflows/ci.yml/badge.svg)](https://github.com/kabir-sinha/socrix/actions/workflows/ci.yml)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+![Python 3.12 | 3.15](https://img.shields.io/badge/Python-3.12%20%7C%203.15-3776AB)
+![Runs offline](https://img.shields.io/badge/runs-offline-2ea44f)
 
-![SOCRIX national SOC assurance overview](docs/screenshots/audit_a_light_home.png#gh-light-mode-only)
-![SOCRIX national SOC assurance overview](docs/screenshots/audit_a_dark_home.png#gh-dark-mode-only)
+![SOCRIX overview: headline figures, priority review queue and findings by sector](docs/screenshots/socrix_overview.webp)
 
-*Overview dashboard (demo dataset). To look around without installing anything, download [`SOCRIX_report.html`](SOCRIX_report.html) and open it in a browser.*
+*Overview dashboard.*
+
+## Key results
+
+Demonstration dataset (SimSOC, synthetic). Not data from any real organisation. 16 entities in two sectors and two vendor formats, three monthly periods, 12 planted weaknesses, 5 clean entities.
+
+| Measure | Value | Source |
+|---|---|---|
+| Planted weaknesses found, default seed | 34 of 34, 0 false positives ({{9}} related co-findings, defined in VALIDATION) | `docs/VALIDATION.md` §2 |
+| Recall across 10 further seeds | 336 of 340 (98.8%), 0 false positives | `docs/VALIDATION.md` §2 |
+| Independent re-implementation | 576 of 576 indicator rows identical | `scripts/independent/compare.py` |
+| Scale | {{ALERTS_16}} alerts and {{WORKFLOW_16}} workflow rows scored in {{T16}} s; three times that volume in {{T48}} s, peak memory {{MEM48}} GB | `docs/VALIDATION.md` §5.4 |
+| Indicators | 12, across 7 of the brief's 8 capability areas | `socrix/catalogue.yaml` |
+| Reference | MITRE ATT&CK Enterprise v20.1 | `data/reference/attack_ref_v20_1.json` |
+| Tests | {{61}} automated tests on Python 3.12 and 3.15 | `.github/workflows/ci.yml` |
 
 ## What it does
 
-- **Ingests** submissions through configurable vendor mappings (two formats plus a GUIDE adapter), with a SHA-256 receipt, validation and a reject log for every file
-- **Measures** 12 indicators across the brief's 8 capability areas, comparing each entity with its peers
-- **Explains** every finding in one sentence, down to the alerts, cases and rows behind it
-- **Prioritises** audits with review packs of the cases an auditor should open first
-- **Proves** its own integrity with a hash-chained audit log that detects tampering
+- **Ingests** submissions through configurable vendor mappings (two formats plus a GUIDE adapter), with a SHA-256 receipt, validation and a reject log for every file.
+- **Measures** 12 indicators of execution gaps, negative space and workload, each against comparable peers and policy.
+- **Explains** every finding in one sentence, down to the alerts, cases and rows behind it.
+- **Prioritises** audits with review packs: targeted cases plus a random control sample.
+- **Records** every ingest, score run and export in a tamper-evident, hash-chained audit log.
+- **Exports** a self-contained offline report and an evidence snapshot (Parquet with a SHA-256 manifest).
 
 ## How it works
 
+```mermaid
+flowchart LR
+  A[Submissions<br/>CSV or JSON, configurable vendor mappings] --> B[Intake<br/>receipt, validation, reject log, pseudonyms]
+  B --> C[DuckDB evidence store<br/>lineage on every row]
+  C --> D[12 indicators]
+  D --> E[Peer and policy scoring<br/>Wilson bound, modified z, power mean]
+  E --> F[Findings and explanations]
+  F --> G[Dashboard, API, offline report, evidence export]
+  B & E & G --> H[(Hash-chained audit log)]
 ```
-Submissions → intake & validation → DuckDB evidence store → 12 indicators → peer scoring → findings & explanations → dashboard, API, report
-```
 
-Python · pandas · DuckDB · scikit-learn · FastAPI · vanilla JS (no CDN) · pytest. Full method in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Python · pandas · DuckDB · scikit-learn · FastAPI · plain JavaScript with no external requests · pytest. Method: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Validation: [docs/VALIDATION.md](docs/VALIDATION.md).
 
-## Validation
+## How to evaluate
 
-The demo plants 12 known weaknesses in 16 entities from two sectors and two vendor formats, with 5 entities kept clean. The detection code never sees the ground truth.
+| Criterion | Where to see it |
+|---|---|
+| Novelty | Negative-space indicators flag what a SOC never shows (silent critical assets, missing ATT&CK tactics, cases with no workflow), not only what it does badly: `socrix/catalogue.yaml`, dashboard **Indicators** |
+| Complexity | 12 indicators on peer and policy tracks, a power-mean index with rank ranges under weighting uncertainty: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3 |
+| Feasibility | Runs offline on one laptop; 34 of 34 planted weaknesses found with 0 false positives: `socrix verify` |
+| Explainability | One sentence per finding, drill-down to the source row, 576 of 576 indicator rows matched by an independent re-implementation: dashboard **Entities** → finding → evidence; `scripts/independent/` |
+| Scalability | 127,452 alerts and 525,287 workflow rows (48 entities) scored in {{T48}} s: [docs/VALIDATION.md](docs/VALIDATION.md) §5.4 |
+| User experience | Dashboard with drill-down, keyboard navigation, light and dark themes, aiming to meet WCAG 2.2 AA: the live demonstration above |
 
-- **34/34** planted weaknesses found on the default seed, with **0 false positives**
-- **98.8% recall** (336/340) across 10 further seeds, still 0 false positives
-- **576/576** numbers matched by an independent re-implementation
+## Design decisions
 
-Measured on synthetic submissions. Details in [docs/VALIDATION.md](docs/VALIDATION.md).
-
-## Design decisions and trade-offs
-
-| Decision | Why | Trade-off |
-|---|---|---|
-| **Rules and statistics, no machine-learning model deciding findings** | Every finding has to be explainable to an auditor and reproducible offline, with no external AI. | Subtler patterns a model might catch are left for a later "exploratory" lane that never raises findings on its own. |
-| **Wilson 95% lower bound for every rate** | A SOC with 3 cases cannot look worse than one with 3,000 just from a small sample. | Conservative: a genuinely weak SOC with little data can stay under the finding line. |
-| **Modified z-score against same-sector, same-size peers** (leave-one-out, MAD floor) | Uses the NIST outlier line (3.5), which is robust to the peer group's own outliers; the floor stops sampling noise from being called a weakness. | Needs enough comparable peers; otherwise it falls back to all sectors, then the entity's own history. |
-| **Power mean (p = 3) to combine indicators** | One serious weakness is not averaged away by good scores elsewhere (the compensability problem in OECD/JRC composite-indicator guidance). | Scores are less forgiving than a plain average, by design. |
-| **Missing is not zero; each weakness counted once** | Too little data shows as "insufficient evidence", and missing workflow records are a single negative-space indicator, not also execution failures. | Coverage shows 7 of the 8 capability areas, because Cyber Resilience has no indicator yet. |
-| **DuckDB evidence store with lineage, hash-chained audit log, HMAC pseudonyms** | Every number links back to the file and row it came from, tampering is detectable (`socrix verify`), and identities are stable within a CSE but unlinkable across CSEs. | The pseudonym key must be held outside the repo (`SOCRIX_PSEUDONYM_KEY`). |
-| **Blind validation on planted weaknesses, plus an independent re-implementation** | Detection code never reads the ground truth; 576/576 re-derived rows match. | Measured on synthetic submissions. |
+| Decision | Reason |
+|---|---|
+| Rules and statistics decide every finding | Each finding is explainable to an auditor and reproducible offline, with no external AI service. |
+| Wilson 95% lower bound for every rate | A SOC with 3 cases cannot look worse than one with 3,000 from sample size alone. |
+| Modified z-score against same-sector, same-size peers (leave-one-out, MAD floor) | The NIST outlier line (3.5) is robust to the peer group's own outliers; the floor keeps sampling noise below the finding line. |
+| Power mean (p = 3) to combine indicators | One serious weakness is not averaged away by good scores elsewhere (OECD/JRC composite-indicator guidance). |
+| Missing is not zero; each weakness counted once | Too little data shows as "insufficient evidence"; missing workflow records count once, as negative space. |
+| Evidence store with lineage, hash-chained audit log, keyed pseudonyms | Every number links back to its file and row, tampering is detectable with `socrix verify`, and analyst identities are stable within a CSE and unlinkable across CSEs. |
+| Blind validation plus an independent re-implementation | Detection code never reads the ground truth; a second implementation written from the specification alone matches every row. |
 
 ## Quick start
 
 <details>
-<summary>Setup and commands (about 1 minute)</summary>
+<summary>Python 3.12 or later</summary>
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate      # Python 3.11–3.13
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-socrix demo      # generate demo data, ingest, score
-socrix serve     # open the dashboard
+socrix demo                 # generate the demonstration data, ingest, score, benchmark
+socrix serve                # dashboard at http://127.0.0.1:8157
+socrix export               # self-contained offline report (data/socrix_report.html)
+socrix export --evidence evidence/   # evidence snapshot with a SHA-256 manifest
+socrix export --site _site           # static site (the report plus a 404 page)
 pytest -q
+socrix verify               # rerun the demo and check it: one PASS/FAIL table, exit 0 only if all pass
 ```
 
-Never use real CSE or employer SOC data.
-
+Set `SOCRIX_PSEUDONYM_KEY` before ingesting any non-demonstration submission.
 </details>
 
 ## Repository map
 
 ```
-socrix/            engine, API, CLI and offline dashboard
-data/reference/    MITRE ATT&CK Enterprise v20.1 reference
-scripts/           robustness, detection-limit and UI checks
+socrix/            engine: intake, schema, indicators, scoring, prioritisation, audit, API, CLI
+socrix/web/        offline dashboard (plain JavaScript, bundled fonts)
+socrix/adapters/   Microsoft GUIDE dataset adapter
+data/reference/    MITRE ATT&CK Enterprise v20.1 reference, derived from the official STIX bundle
+scripts/           reference build, seed sweep, detection limits, independent check, UI audit, site check, privacy guard
 tests/             automated tests
-docs/              architecture, validation, screenshots
+docs/              architecture, validation, problem-statement mapping, privacy, screenshot
+.githooks/         pre-commit, commit-msg and pre-push hooks
+```
+
+## Privacy checks
+
+The hooks in `.githooks/` run `scripts/privacy_guard.py` before every commit and push. Enable them once per clone:
+
+```bash
+git config core.hooksPath .githooks
 ```
 
 ## Team
 
-Built by **Team AIRIX**, Bennett University, for Smart India Hackathon 2026 (SIH26157, NTRO/NCIIPC). Team lead: [Kabir Sinha](https://github.com/kabir-sinha).
+Team AIRIX, Bennett University. Team lead: [Kabir Sinha](https://github.com/kabir-sinha).
 
-Also by Team AIRIX: [AIRIX](https://github.com/kabir-sinha/airix), a real-time airfare price index for MoSPI (SIH26056).
+Also by Team AIRIX: [AIRIX](https://github.com/kabir-sinha/airix), an airfare price index (SIH26056).
 
 ## Security
 
-Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Never attach real SOC data to an issue or pull request.
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-All rights reserved during SIH 2026 evaluation. See [NOTICE](NOTICE) for third-party attributions.
+Code and documentation: [Apache License 2.0](LICENSE). MITRE ATT&CK reference data, bundled fonts and the Microsoft GUIDE adapter: terms in [NOTICE](NOTICE).
+
+Not affiliated with or endorsed by NTRO, NCIIPC or MITRE.

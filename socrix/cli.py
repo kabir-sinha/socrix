@@ -9,7 +9,8 @@
   socrix export     write a single self-contained HTML report (no server needed)
                     --evidence DIR: Parquet snapshot of the evidence store with a SHA-256 manifest
                     --site DIR: static site for GitHub Pages (index.html report + 404.html)
-  socrix verify     check the hash-chained audit log
+  socrix verify     rerun the demo and check it: detection, false positives, independent re-implementation,
+                    golden numbers, audit chains; one PASS/FAIL table (--audit: audit chain of this folder only)
 """
 from __future__ import annotations
 import argparse, base64, hashlib, ipaddress, json, re, sys, time
@@ -69,9 +70,19 @@ def _serve(a):
 
 
 def _verify(a):
-    from .audit import verify
-    ok, n = verify()
-    print(f"Audit chain {'INTACT' if ok else 'BROKEN at entry ' + str(n)} ({n} entries)")
+    if a.audit:
+        from .audit import verify
+        ok, n = verify()
+        print(f"Audit chain {'INTACT' if ok else 'BROKEN at entry ' + str(n)} ({n} entries)")
+        sys.exit(0 if ok else 1)
+    from . import golden
+    try:
+        rows, ok = golden.run()
+    except FileNotFoundError as err:
+        print(f"socrix verify: {err}", file=sys.stderr)
+        sys.exit(2)
+    print(golden.table(rows))
+    print(f"\nsocrix verify: {'PASS' if ok else 'FAIL'} ({sum(r[2] == 'PASS' for r in rows)} of {len(rows)} checks passed)")
     sys.exit(0 if ok else 1)
 
 
@@ -252,7 +263,8 @@ def main(argv=None):
     p = sub.add_parser("ingest"); p.add_argument("--submissions", default=None); p.set_defaults(fn=_ingest)
     sub.add_parser("score").set_defaults(fn=_score)
     sub.add_parser("bench").set_defaults(fn=_bench)
-    sub.add_parser("verify").set_defaults(fn=_verify)
+    p = sub.add_parser("verify"); p.add_argument("--audit", action="store_true", help="only check this folder's audit chain")
+    p.set_defaults(fn=_verify)
     p = sub.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8157); p.set_defaults(fn=_serve)
     p = sub.add_parser("export"); p.add_argument("--out", default=str(C.DATA / "socrix_report.html"))
     p.add_argument("--include-notes", action="store_true", help="embed the (redacted) case notes in the report")

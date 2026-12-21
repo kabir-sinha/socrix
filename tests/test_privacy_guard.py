@@ -391,3 +391,57 @@ def test_phone_value_forms_any_country_code(monkeypatch):
                         ("0" + PHONE, "dial +99 " + PHONE)):
         monkeypatch.setattr(g, "DENYLIST", tuple(g.fingerprint(f) for f in g.value_forms(value)))
         assert "fingerprint match" in labels(text), value
+
+
+# ---- verbatim licence text: exact path and SHA-256 ----
+LICENCE = GUARD.parents[1] / "LICENSE"
+
+
+@pytest.fixture
+def licence_term(monkeypatch):
+    """A term that occurs in the published licence text."""
+    monkeypatch.setattr(g, "TERMS", [re.compile(r"\bLicensor\b")])
+    return LICENCE.read_bytes()
+
+
+def test_verbatim_licence_skips_the_term_list(licence_term):
+    assert g.term_hits(licence_term.decode()) == [1]
+    assert g.check_content("LICENSE", licence_term) == []
+
+
+@pytest.mark.parametrize("where", ["first", "middle", "last", "appended"])
+def test_licence_with_one_changed_byte_is_scanned(licence_term, where):
+    raw = bytearray(licence_term)
+    if where == "appended":
+        raw += b"\n"
+    else:
+        raw[{"first": 0, "middle": len(raw) // 2, "last": -1}[where]] ^= 1
+    assert any("private term #1" in p for p in g.check_content("LICENSE", bytes(raw)))
+
+
+@pytest.mark.parametrize("name", ["COPYING", "docs/LICENSE", "LICENSE.md", "license", ""])
+def test_licence_bytes_under_another_path_are_scanned(licence_term, name):
+    assert any("private term #1" in p for p in g.check_content(name, licence_term))
+
+
+def test_verbatim_licence_keeps_every_other_check(licence_term, monkeypatch):
+    monkeypatch.setattr(g, "denied", lambda text: ["denylist"] if "Licensor" in text else [])
+    assert any("denylist" in p for p in g.check_content("LICENSE", licence_term))
+    monkeypatch.setattr(g, "denied", lambda text: [])
+    extra = licence_term + ("path " + HOME).encode()
+    monkeypatch.setattr(g, "VERBATIM_SHA256", {"LICENSE": g.hashlib.sha256(extra).hexdigest()})
+    problems = g.check_content("LICENSE", extra)
+    assert problems and all("macOS home path" in p for p in problems)
+
+
+def test_licence_allow_list_in_staged_tree_and_history(repo, licence_term, capsys):
+    Path("LICENSE").write_bytes(licence_term)
+    subprocess.run(["git", "add", "LICENSE"], check=True)
+    assert g.cmd_staged() == 0 and g.cmd_tree() == 0
+    commit("docs: add the licence")
+    assert g.cmd_history(False) == 0 and g.cmd_objects(False) == 0, capsys.readouterr().out
+    Path("LICENSE").write_bytes(licence_term + b"\n")
+    subprocess.run(["git", "add", "LICENSE"], check=True)
+    assert g.cmd_staged() == 1 and g.cmd_tree() == 1
+    commit("docs: change the licence")
+    assert g.cmd_history(False) == 1 and g.cmd_objects(False) == 1

@@ -25,6 +25,8 @@ trailer strings, are not in this file: they come from the private term list.
 Private term list: .privacy-terms.local (git-ignored) or, in CI, the PRIVACY_TERMS environment
 variable. One entry per line: "re: <regex>" (case-insensitive) or "cs: <regex>" (case-sensitive).
 Without a term list every command except add-value and migrate-denylist fails closed (exit 2).
+One exception: LICENSE skips the term list while its SHA-256 equals the pinned value of the
+published Apache License 2.0 text. Every other check still applies to it.
 
 Local denylist: .privacy-denylist.local (git-ignored, never read in CI). "#" starts a comment.
 "key:<hex>" holds a random 32-byte key; "hmac:<hex>" is the HMAC-SHA256 of one normalised form of
@@ -66,6 +68,8 @@ TERMS_FILE = ".privacy-terms.local"
 TERMS_ENV = "PRIVACY_TERMS"
 PRIVATE_FILES = frozenset({DENYLIST_FILE, TERMS_FILE})
 SKIP_DIRS = frozenset({".git", ".venv"})
+# Verbatim third-party text, by exact path and SHA-256: exempt from the private term list only.
+VERBATIM_SHA256 = {"LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
 
 MAX_BYTES = 1_000_000
 IGNORED_SCAN_BYTES = 5 * MAX_BYTES
@@ -557,7 +561,7 @@ def ipv6_hit(text: str) -> bool:
     return False
 
 
-def check_line(name: str, lineno: int, line: str, prose: bool) -> list[str]:
+def check_line(name: str, lineno: int, line: str, prose: bool, terms: bool = True) -> list[str]:
     where = f"line {lineno}"
     for rx in ALLOWED_SPANS:
         line = rx.sub(" ", line)
@@ -586,7 +590,8 @@ def check_line(name: str, lineno: int, line: str, prose: bool) -> list[str]:
                 break
     if name.endswith(tuple(MARKUP_SUFFIXES)) and HTML_COMMENT_RE.search(line):
         out.append(f"{where}: metadata: HTML comment")
-    out += [f"{where}: private term #{i}" for i in term_hits(line)]
+    if terms:
+        out += [f"{where}: private term #{i}" for i in term_hits(line)]
     out += [f"{where}: {h}" for h in denied(line)]
     return out
 
@@ -691,6 +696,11 @@ def check_path(name: str) -> list[str]:
     return out
 
 
+def is_verbatim(name: str, raw: bytes) -> bool:
+    """True only for a listed path whose bytes match the pinned SHA-256."""
+    return name in VERBATIM_SHA256 and hashlib.sha256(raw).hexdigest() == VERBATIM_SHA256[name]
+
+
 def check_content(name: str, raw: bytes, prose: bool | None = None) -> list[str]:
     out = []
     if len(raw) > MAX_BYTES:
@@ -709,8 +719,9 @@ def check_content(name: str, raw: bytes, prose: bool | None = None) -> list[str]
         out += [f"binary content: private term #{i}" for i in term_hits(latin)]
         out += [f"binary content: {h}" for h in denied(latin)]
         return out
+    terms = not is_verbatim(name, raw)
     for n, line in enumerate(text.splitlines(), 1):
-        out.extend(check_line(name, n, line, prose))
+        out.extend(check_line(name, n, line, prose, terms))
     return out
 
 

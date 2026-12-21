@@ -1,43 +1,59 @@
 """Golden numbers: the demonstration run (SimSOC seed 26157) must give exactly these values. A change to
 presentation, wording or packaging must not move any of them. When the method changes on purpose, rebuild
-the file with SOCRIX_UPDATE_GOLDEN=1 and explain the difference in the commit."""
-import json, math, os
-from pathlib import Path
+the file with SOCRIX_UPDATE_GOLDEN=1 and explain the difference in the commit. Also `socrix verify` (E1)."""
+import json, os
 import pytest
-
-GOLDEN = Path(__file__).resolve().parent / "golden" / "demo_seed_26157.json"
-INDICATOR_FIELDS = ("status", "k", "n", "value", "median", "modz", "concern")
-ENTITY_FIELDS = ("sai", "coverage", "findings", "rank_min", "rank_max", "p_rank1", "p_top3")
-BENCH_FIELDS = ("planted", "detected", "missed", "false_positives", "clean_entity_false_positives", "missed_list", "fp_list")
-
-
-def _r(v):
-    return round(v, 6) if isinstance(v, float) and not math.isnan(v) else (None if isinstance(v, float) else v)
-
-
-def snapshot(results: dict, bench: dict) -> dict:
-    ents = {}
-    for e, x in sorted(results["entities"].items()):
-        ents[e] = {f: _r(x[f]) for f in ENTITY_FIELDS}
-        ents[e]["areas"] = {a: _r(v) for a, v in sorted(x["areas"].items())}
-        ents[e]["trend"] = [[t["period"], _r(t["sai"]), t["n_findings"]] for t in x["trend"]]
-        ents[e]["indicators"] = {i: {f: _r(d[f]) for f in INDICATOR_FIELDS} for i, d in sorted(x["indicators"].items())}
-        ents[e]["review_pack"] = [[it["alert_id"], it["reason"]] for it in x["review_pack"]["items"]]
-    return dict(counts=results["meta"]["counts"], latest=results["meta"]["latest"], entities=ents,
-                benchmark={f: bench[f] for f in BENCH_FIELDS} | {"related": len(bench["related_list"])})
-
-
-def _diff(want, got, path=""):
-    if isinstance(want, dict) and isinstance(got, dict):
-        out = [f"{path}/{k}: missing" for k in want if k not in got] + [f"{path}/{k}: unexpected" for k in got if k not in want]
-        return out + [d for k in want if k in got for d in _diff(want[k], got[k], f"{path}/{k}")]
-    return [] if want == got else [f"{path}: golden {want!r}, now {got!r}"]
+from socrix import golden as G
 
 
 def test_golden_numbers(built):
-    got = json.loads(json.dumps(snapshot(built["results"], built["bench"])))
+    got = G.snapshot(built["results"], built["bench"])
     if os.environ.get("SOCRIX_UPDATE_GOLDEN") == "1":
-        GOLDEN.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
+        G.GOLDEN.write_text(json.dumps(got, indent=1, sort_keys=True) + "\n")
         pytest.skip("golden file rebuilt")
-    diffs = _diff(json.loads(GOLDEN.read_text()), got)
+    diffs = G.diff(json.loads(G.GOLDEN.read_text()), got)
     assert not diffs, f"{len(diffs)} value(s) moved:\n" + "\n".join(diffs[:40])
+
+
+def test_diff_reports_a_moved_value():
+    want = {"a": {"sai": 53.5, "findings": ["EG-01"]}, "b": 1}
+    got = {"a": {"sai": 53.6, "findings": ["EG-01"]}, "c": 1}
+    assert G.diff(want, got) == ["/b: missing", "/c: unexpected", "/a/sai: golden 53.5, now 53.6"]
+    assert G.count_fields(want) == 3
+
+
+def test_verify_passes_and_prints_one_table(capsys):
+    from socrix import cli
+    with pytest.raises(SystemExit) as ex:
+        cli.main(["verify"])
+    out = capsys.readouterr().out
+    assert ex.value.code == 0 and "socrix verify: PASS" in out
+    f = json.loads((G.SOURCE / "socrix" / "facts.json").read_text())
+    d, i = f["default_seed"], f["independent"]
+    for check, result in (("Planted weaknesses detected", f"{d['detected']}/{d['planted']}"), ("False positives", "0"),
+                          ("Independent re-implementation", f"{i['matched']}/{i['total']} rows match"),
+                          ("Golden numbers (seed 26157)", "fields"), ("Audit chain (verification run)", "intact")):
+        line = next(l for l in out.splitlines() if l.startswith(check))
+        assert result in line and line.rstrip().endswith("PASS"), line
+
+
+def test_verify_fails_when_a_golden_value_moves(tmp_path, monkeypatch, capsys):
+    from socrix import cli
+    want = json.loads(G.GOLDEN.read_text())
+    want["entities"]["PWR-03"]["sai"] += 0.5
+    bad = tmp_path / "golden.json"
+    bad.write_text(json.dumps(want))
+    monkeypatch.setattr(G, "GOLDEN", bad)
+    monkeypatch.setattr(G.run, "__defaults__", (bad,))
+    with pytest.raises(SystemExit) as ex:
+        cli.main(["verify"])
+    out = capsys.readouterr().out
+    assert ex.value.code == 1 and "socrix verify: FAIL" in out
+    assert next(l for l in out.splitlines() if l.startswith("Golden numbers")).rstrip().endswith("FAIL")
+
+
+def test_verify_audit_only_keeps_the_old_check(built, capsys):
+    from socrix import cli
+    with pytest.raises(SystemExit) as ex:
+        cli.main(["verify", "--audit"])
+    assert ex.value.code == 0 and "Audit chain INTACT" in capsys.readouterr().out
