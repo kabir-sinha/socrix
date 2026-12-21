@@ -75,6 +75,10 @@ DEFECTS = [
     ("local_api_reference", lambda s: _plant(s / "index.html", "</body>", "<p>localhost:8157/api/meta</p></body>")),
     ("home_path", lambda s: _plant(s / "index.html", "</body>", f"<p>/{USERS}/someone/socrix/data</p></body>")),
     ("source_map", lambda s: _plant(s / "index.html", "</script>", "//# sourceMappingURL=app.js.map\n</script>")),
+    ("external_favicon", lambda s: _plant(s / "index.html", 'href="data:image/svg+xml,', 'href="favicon.ico?')),
+    ("webfont", lambda s: _plant(s / "404.html", "<style>", "<style>@font-face{font-family:x;src:url(data:font/woff2;base64,AA)}")),
+    ("long_dash", lambda s: _plant(s / "404.html", "Page not found - ", "Page not found \u2014 ")),
+    ("long_dash", lambda s: _plant(s / "index.html", '"/api/overview":', '"x":"a \\u2013 b","/api/overview":')),
     ("missing_404", lambda s: (s / "404.html").unlink()),
     ("missing_404", lambda s: _plant(s / "404.html", 'href="/socrix/"', 'href="/"')),
 ]

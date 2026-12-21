@@ -21,7 +21,7 @@ A supervisor needs to know whether each CSE's SOC works, from submitted records 
 | B7 Explanations | `prioritise.explain` | Fixed templates: count, rate, peer median, modified z, policy rule |
 | B8 Prioritisation | `prioritise.py` | Review pack: 80% targeted, 20% random control; checklist |
 | B9 Audit | `audit.py` | Hash-chained log, optional HMAC key; data stamp (as-of date; SHA-256 of inputs, settings, catalogue and reference) |
-| B10 Delivery | `api.py`, `web/`, `cli.py` | Read-only loopback API; dashboard with drill-down D0–D7; single-file report; static site; Parquet snapshot |
+| B10 Delivery | `api.py`, `web/`, `cli.py` | Read-only loopback API; dashboard with drill-down D0 to D7; single-file report; static site; Parquet snapshot |
 | Validation | `benchmark.py`, `golden.py` | Blind grading against planted ground truth; `socrix verify` |
 
 ## 3. Scoring method
@@ -33,7 +33,7 @@ A supervisor needs to know whether each CSE's SOC works, from submitted records 
   - **NS-02:** 50 + 25·(k − 1) for k expected tactics absent (of at least 3).
   - **EG-03:** 50 if the conservative non-escalation rate is > 10%.
   - **NS-08:** 60 if the conservative reject rate is > 5%; at least 50 ("required evidence not supplied") for a gap named in §4; 100 without a usable alert row.
-- **Aggregation:** power mean (p = 3) of indicators into areas, and of areas into the Supervisory Attention Index (SAI, 0–100; higher = more attention), a prioritisation measure. One serious weakness is not averaged away (OECD/JRC guidance).
+- **Aggregation:** power mean (p = 3) of indicators into areas, and of areas into the Supervisory Attention Index (SAI, 0 to 100; higher = more attention), a prioritisation measure. One serious weakness is not averaged away (OECD/JRC guidance).
 - **Roster:** every entity appears in every period from its first profile on. Without a usable alert row: "no usable submission", an NS-08 finding, no index or rank, listed under "Missing submissions".
 - **Findings and coverage:** a finding is concern ≥ 50. Coverage counts assessed areas; Cyber Resilience is outside the current catalogue, so the most is 7/8.
 
@@ -48,11 +48,11 @@ A supervisor needs to know whether each CSE's SOC works, from submitted records 
 | EG-05 | Incident Response | Same asset and technique ≥ 3 times, never remedied* | cases, workflow |
 | EG-07 | Investigation | FP/BP closures with no enrichment* | cases, workflow |
 | NS-01 | Threat Detection | Silent critical assets | assets |
-| NS-02 | Threat Detection | Tactics absent here, seen by ≥ 70% of peers | – |
+| NS-02 | Threat Detection | Tactics absent here, seen by ≥ 70% of peers | none |
 | NS-03 | Investigation | Cases with no workflow records | cases, workflow |
 | NS-05 | Security Operations | Alerts per critical asset (low = worse) | assets |
-| NS-08 | Governance and Oversight | Rejected rows; missing required evidence | – |
-| WL-01 | Security Operations | Busiest analyst's closures per active day | – |
+| NS-08 | Governance and Oversight | Rejected rows; missing required evidence | none |
+| WL-01 | Security Operations | Busiest analyst's closures per active day | none |
 
 All need alerts. Without a needed file, or any case note for EG-04, the status is "evidence not supplied"; a header-only file counts as supplied. Cases, workflow, escalations and notes are required, so a gap is also an NS-08 finding; assets are optional.
 
@@ -60,7 +60,7 @@ All need alerts. Without a needed file, or any case note for EG-04, the status i
 
 ## 5. Security and operating environment
 - Loopback only by default; no outbound calls, CDN or AI model. The pseudonym key comes from `SOCRIX_PSEUDONYM_KEY`; the built-in key serves only synthetic data.
-- One laptop is enough: 41,153 alerts and 165,574 workflow rows score in 2.3 s; 3× that volume (48 CSEs) in 8.6 s, peak memory 1.02 GB (docs/VALIDATION.md §5.4).
+- One computer is enough: 41,153 alerts and 165,574 workflow rows score in 2.3 s; 3× that volume (48 CSEs) in 8.6 s, peak memory 1.02 GB (docs/VALIDATION.md §5.4).
 
 ## 6. References
 Wilson (1927), J. Am. Stat. Assoc. 22:209; Iglewicz and Hoaglin (1993), *How to Detect and Handle Outliers*; NIST/SEMATECH e-Handbook, "Detection of Outliers"; OECD/JRC (2008), *Handbook on Constructing Composite Indicators*; MITRE ATT&CK v20.1.

@@ -27,7 +27,7 @@ def convert(csv: Path, out: Path, orgs: int = 16, min_alerts: int = 300) -> Path
     head = pd.read_csv(csv, nrows=0).columns.tolist()
     missing = [c for c in NEEDED if c not in head]
     if missing:
-        raise SystemExit(f"GUIDE columns not found: {missing}. Header was: {head[:25]} ... — update NEEDED/mapping.")
+        raise SystemExit(f"GUIDE columns not found: {missing}. Header was: {head[:25]} ...; update NEEDED/mapping.")
     df = pd.read_csv(csv, usecols=NEEDED + [c for c in ("DeviceId", "Category") if c in head], low_memory=False)
     df["Timestamp"] = pd.to_datetime(df.Timestamp, utc=True, errors="coerce")
     df["period"] = df.Timestamp.dt.strftime("%Y-%m")

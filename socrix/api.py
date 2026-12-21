@@ -1,7 +1,7 @@
 """B10 Read-only API + static dashboard server (fully offline; binds to localhost by default).
 
 Levels of drill-down (D0 -> D7):
-  D0 /api/overview                         national view: every entity, SAI, findings, coverage, uncertainty
+  D0 /api/overview                         all entities: SAI, findings, coverage, uncertainty
   D1 /api/entity/{e}                       one CSE: areas, findings with explanations, trend, rank range
   D2 /api/entity/{e}/indicator/{i}         one indicator: value, peer distribution, history, method
   D3 /api/entity/{e}/indicator/{i}/evidence  the exact rows behind it (paged)
@@ -15,7 +15,7 @@ GET only. Answers only to loopback host names. Errors carry a fixed reason code 
 they never echo the request or exception text.
 """
 from __future__ import annotations
-import base64, csv, hashlib, io, json, re
+import csv, io, json, re
 from pathlib import Path
 import duckdb
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import config as C
 from .audit import audit, verify
+from .htmlblocks import csp_hash, inline_blocks
 
 WEB = Path(__file__).parent / "web"
 app = FastAPI(title="SOCRIX", version=C.ENGINE_VERSION, docs_url=None, redoc_url=None, openapi_url=None)
@@ -74,16 +75,10 @@ async def _server_error(request: Request, exc: Exception):
 
 
 # ---- host allow-list, cross-site refusal, security headers ----------------------------------------------
-def script_hashes(html: str) -> list[str]:
-    """CSP source expressions for every inline <script> body in a page."""
-    return ["'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()
-            for m in re.findall(r"<script>(.*?)</script>", html, flags=re.S)]
-
-
 SERVER_CSP = "; ".join([
     "default-src 'none'",
-    "script-src 'self' " + " ".join(script_hashes((WEB / "index.html").read_text())),
-    "style-src 'self'", "style-src-attr 'unsafe-inline'", "font-src 'self'", "img-src 'self'",
+    "script-src 'self' " + " ".join(csp_hash(b) for b in inline_blocks((WEB / "index.html").read_text(), "script")),
+    "style-src 'self'", "style-src-attr 'unsafe-inline'", "img-src data:",
     "connect-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ])
 SECURITY_HEADERS = {"Content-Security-Policy": SERVER_CSP, "X-Content-Type-Options": "nosniff",

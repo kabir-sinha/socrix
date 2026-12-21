@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent re-implementation of the SOCRIX scoring spec — re-implemented from the written
+"""Independent re-implementation of the SOCRIX scoring spec, re-implemented from the written
 specification alone, without access to the engine code. It is a second opinion: every change to the engine must still
 match it (scripts/independent/compare.py). Do not "fix" this file to agree with the engine; if they disagree,
 decide from the spec (docs/ARCHITECTURE.md) which one is wrong.

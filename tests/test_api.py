@@ -99,7 +99,7 @@ def test_web_assets_make_no_external_requests():
     import re
     web = Path(__file__).resolve().parent.parent / "socrix" / "web"
     for f in web.rglob("*"):
-        if f.suffix not in (".html", ".css", ".js"):   # fonts/ holds binary woff2 + OFL licence texts, not page code
+        if f.suffix not in (".html", ".css", ".js"):
             continue
         assert not re.search(r"https?://(?!127\.0\.0\.1)", f.read_text()), f.name
 

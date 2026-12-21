@@ -26,7 +26,7 @@ def _peer_group(ind: pd.DataFrame, row, profiles: dict, by_ip: dict | None = Non
     if len(grp) >= C.MIN_PEERS:
         return grp.value.tolist(), f"{sec[0]} / {sec[1]} peers (n={len(grp)})"
     if len(same) >= C.MIN_PEERS:
-        return same.value.tolist(), f"all sectors (n={len(same)}) — sector group too small"
+        return same.value.tolist(), f"all sectors (n={len(same)}), sector group too small"
     hist = by_ie.get((row.indicator, row.entity_id), ind.iloc[0:0]) if by_ie is not None else ind[(ind.indicator == row.indicator) & (ind.entity_id == row.entity_id)]
     own = hist[(hist.period != row.period) & hist.value.notna()]
     return own.value.tolist(), f"own history (n={len(own)})"
@@ -55,8 +55,8 @@ def _policy(row, silent_p: float | None, silent_label: str = "") -> tuple[float,
         p_family = binomial_sf(int(k), int(n), silent_p)   # chance of >= k silent among n assets at the peer rate
         if p_family < C.SILENT_CHANCE:
             return min(100.0, 60.0 + 10.0 * (k - 1)), (f"{k} of {n} critical assets silent; comparable SOCs leave {silent_p:.2%} of critical "
-                                                        f"assets silent ({silent_label}), so >= {k} by chance has probability "
-                                                        f"{p_family:.4f} < {C.SILENT_CHANCE}")
+                                                        f"assets silent ({silent_label}), so {k} or more by chance has probability "
+                                                        f"{p_family:.4f}, below {C.SILENT_CHANCE}")
     if iid == "NS-02" and k > 0 and n >= 3:
         return min(100.0, 50.0 + 25.0 * (k - 1)), f"{k} expected tactic(s) absent"
     if iid == "EG-03" and n >= 5 and v is not None and v > C.ESCALATION_TOLERANCE:

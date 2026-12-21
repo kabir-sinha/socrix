@@ -130,8 +130,9 @@ def test_no_placeholder_is_left_in_a_tracked_file():
 
 
 def test_release_date_is_the_same_everywhere():
+    import socrix
     date = str(yaml.safe_load((ROOT / "CITATION.cff").read_text())["date-released"])
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and f"## [1.0.0] — {date}\n" in (ROOT / "CHANGELOG.md").read_text()
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and f"## [{socrix.__version__}] - {date}\n" in (ROOT / "CHANGELOG.md").read_text()
 
 
 def test_measured_figures_come_from_the_facts_file():
@@ -140,13 +141,14 @@ def test_measured_figures_come_from_the_facts_file():
     val, arch = ((ROOT / "docs" / n).read_text() for n in ("VALIDATION.md", "ARCHITECTURE.md"))
     demo = f"{d['alerts']:,} alerts and {d['workflow_rows']:,} workflow rows"
     peak = f"peak memory {s['peak_memory_gb']:.2f} GB"
-    assert f"{demo} scored in {d['score_seconds']} s; three times that volume in {s['score_seconds']} s, {peak}" in README
-    assert f"scored in {s['score_seconds']} s: [docs/VALIDATION.md]" in README and f"| {f['tests']} automated tests" in README
+    assert f"{demo} scored in {d['score_seconds']} s; {s['alerts']:,} alerts ({s['entities']} entities) in {s['score_seconds']} s, {peak}" in README
+    assert f"| Automated tests | {f['tests']} on Python 3.12 and 3.15 |" in README
+    assert f"{a['violations']} axe violations on {a['views']} views" in README
     assert f"{demo} score in {d['score_seconds']} s; 3× that volume ({s['entities']} CSEs) in {s['score_seconds']} s, {peak}" in arch
     pct = f"({100 * h['detected'] / h['planted']:.1f}%)"
     assert f"{h['detected']} of {h['planted']} {pct}, {h['false_positives']} false positives" in README
     runs = ", ".join(str(x) for x in s["score_runs"])
-    for text in (f"Holdout seeds {h['first_seed']}–{h['last_seed']} | {h['detected']}/{h['planted']} {pct} | {h['false_positives']} | 0 |",
+    for text in (f"Holdout seeds {h['first_seed']}-{h['last_seed']} | {h['detected']}/{h['planted']} {pct} | {h['false_positives']} | 0 |",
                  f"score step for {s['entities']} entities {s['score_seconds']} s (best of 3: {runs})",
                  f"peak resident memory {s['peak_memory_gb']:.2f} GB", f"{s['score_peak_memory_gb']:.2f} GB for the score step alone",
                  f"score step {d['score_seconds']} s (best of 3), peak memory {d['peak_memory_gb']:.2f} GB; full `socrix demo` {d['run_seconds']} s",
@@ -158,7 +160,7 @@ def test_measured_figures_come_from_the_facts_file():
 
 
 def test_readme_wording():
-    note = "Demonstration dataset (SimSOC, synthetic). Not data from any real organisation."
+    note = "Demonstration dataset (SimSOC, synthetic, not data from any real organisation): "
     assert README.count(note) == 1
     assert "problem statement from NTRO/NCIIPC" in README and "Not affiliated with or endorsed by NTRO, NCIIPC or MITRE." in README
     assert "actions/workflows/ci.yml/badge.svg" in README and "tests.yml" not in README
@@ -170,6 +172,7 @@ def test_citation_and_changelog():
     assert cff["version"] == socrix.__version__ and cff["license"] == "Apache-2.0" and cff["cff-version"] == "1.2.0"
     log = (ROOT / "CHANGELOG.md").read_text()
     assert "[1.0.0]: https://github.com/kabir-sinha/socrix/releases/tag/v1.0.0" in log
+    assert f"[{socrix.__version__}]: https://github.com/kabir-sinha/socrix/compare/v1.0.0...v{socrix.__version__}" in log
     assert "Keep a Changelog" in log
 
 
@@ -211,22 +214,11 @@ def test_docs_use_international_numbers_and_no_stale_claims():
             assert stale not in t, (f, stale)
 
 
-# ---- E2 how to evaluate -----------------------------------------------------------------------------------------------
-def test_how_to_evaluate_uses_facts():
-    f = json.loads((ROOT / "socrix" / "facts.json").read_text())
-    sec = README.split("## How to evaluate", 1)[1].split("\n## ", 1)[0]
-    rows = [l.split("|")[1].strip() for l in sec.splitlines() if l.startswith("| ") and "---" not in l][1:]
-    assert rows == ["Novelty", "Complexity", "Feasibility", "Explainability", "Scalability", "User experience"]
-    d, i, sc = f["default_seed"], f["independent"], f["scale"]
-    for fact in (f"{d['detected']} of {d['planted']}", f"{d['related_cofindings']} related co-findings",
-                 f"{i['matched']} of {i['total']}", f"{sc['alerts']:,}", f"{sc['workflow_rows']:,}", f"({sc['entities']} entities)",
-                 f"{f['catalogue']['indicators']} indicators"):
-        assert fact in sec, fact
-
-
-def test_quick_start_ends_with_verify():
-    block = README.split("## Quick start", 1)[1].split("```", 2)[1]
-    assert [l for l in block.splitlines() if l.strip()][-1].startswith("socrix verify")
+# ---- E2 the README describes the project, not how to judge it -------------------------------------------------------------
+def test_no_evaluation_section_and_quick_start_verifies():
+    for f in ["README.md", "socrix/facts.json", *(f"docs/{p.name}" for p in (ROOT / "docs").glob("*.md"))]:
+        assert "how to " + "evaluate" not in (ROOT / f).read_text().lower(), f
+    assert "socrix verify" in README.split("## Quick start", 1)[1].split("```", 2)[1]
 
 
 # ---- D05 screenshot -----------------------------------------------------------------------------------------------

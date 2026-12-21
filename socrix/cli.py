@@ -13,10 +13,11 @@
                     golden numbers, audit chains; one PASS/FAIL table (--audit: audit chain of this folder only)
 """
 from __future__ import annotations
-import argparse, base64, hashlib, ipaddress, json, re, sys, time
+import argparse, hashlib, ipaddress, json, sys, time
 from pathlib import Path
 from . import config as C
 from .files import atomic_write_text
+from .htmlblocks import csp_hash, inline_blocks
 
 
 def _gen(a):
@@ -46,9 +47,9 @@ def _score(a):
     print(f"  Review group, P(top 3) at least {C.REVIEW_GROUP_P:.0%}:",
           ", ".join(sorted(e["entity_id"] for e in ents if e["review_group"])) or "none")
     for e in ents:
-        sai = "    -" if e["sai"] is None else f"{e['sai']:5.1f}"
-        rank = "-" if e["rank_min"] is None else f"{e['rank_min']}-{e['rank_max']}"
-        print(f"  {e['entity_id']:<8} SAI {sai}  rank {rank}  findings: {', '.join(e['findings']) or '-'}"
+        sai = "  n/a" if e["sai"] is None else f"{e['sai']:5.1f}"
+        rank = "n/a" if e["rank_min"] is None else f"{e['rank_min']}-{e['rank_max']}"
+        print(f"  {e['entity_id']:<8} SAI {sai}  rank {rank}  findings: {', '.join(e['findings']) or 'none'}"
               + (f"  ({e['submission']})" if e["submission"] != "usable" else ""))
 
 
@@ -99,16 +100,12 @@ def embed_json(data) -> str:
             .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
 
 
-def _sha(body: str) -> str:
-    return "'sha256-%s'" % base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
-
-
 def csp_meta(html: str) -> str:
     """CSP for the offline report: only the page's own inline scripts and style element (by hash), no network."""
-    scripts = [_sha(b) for b in re.findall(r"<script>(.*?)</script>", html, flags=re.S)]
-    styles = [_sha(b) for b in re.findall(r"<style>(.*?)</style>", html, flags=re.S)]
+    scripts = [csp_hash(b) for b in inline_blocks(html, "script")]
+    styles = [csp_hash(b) for b in inline_blocks(html, "style")]
     policy = "; ".join(["default-src 'none'", "script-src " + " ".join(scripts), "style-src " + " ".join(styles),
-                        "style-src-attr 'unsafe-inline'", "font-src data:", "img-src data:", "connect-src 'none'",
+                        "style-src-attr 'unsafe-inline'", "img-src data:", "connect-src 'none'",
                         "base-uri 'none'", "form-action 'none'"])
     return f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
 
@@ -152,10 +149,7 @@ def export_static(out: Path, evidence_rows: int = 25, include_notes: bool = Fals
     web = Path(__file__).parent / "web"
     html = (web / "index.html").read_text()
     html = html.replace('<link rel="stylesheet" href="static/style.css">', "")
-    css = re.sub(r'url\("fonts/([\w.-]+\.woff2)"\)',   # inline the self-hosted fonts so the report stays offline
-                 lambda m: 'url("data:font/woff2;base64,' + base64.b64encode((web / "fonts" / m.group(1)).read_bytes()).decode() + '")',
-                 (web / "style.css").read_text())
-    html = html.replace("<!--SOCRIX_STATIC_CSS-->", f"<style>{css}</style>")
+    html = html.replace("<!--SOCRIX_STATIC_CSS-->", f"<style>{(web / 'style.css').read_text()}</style>")
     payload = embed_json(data if include_notes else strip_notes(data))
     html = html.replace("<!--SOCRIX_STATIC_DATA-->", f"<script>window.SOCRIX_DATA={payload};</script>")
     html = html.replace('<script src="static/app.js"></script>', "")
@@ -171,15 +165,18 @@ SITE_BASE = "/socrix/"
 
 def _not_found_page(base: str) -> str:
     """404 page for the static site: same CSP rules as the report (no script at all), links back to the report."""
-    style = ("body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;"
-             "background:#0e1420;color:#e8ecf3}main{max-width:32rem;padding:2rem}a{color:#8ab4ff}")
-    csp = "; ".join(["default-src 'none'", f"style-src {_sha(style)}", "img-src 'none'", "connect-src 'none'",
+    style = ("body{font:400 15px/22px -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif;"
+             "margin:0;background:#FFFFFF;color:#14181F}main{max-width:760px;margin:0 auto;padding:64px 32px}"
+             "h1{font-size:28px;line-height:34px;font-weight:600;margin:0 0 12px}a{color:#1F4F8A}"
+             "@media (prefers-color-scheme:dark){body{background:#0B1220;color:#E6EAF2}a{color:#8DB8FF}}")
+    icon = next(l for l in (Path(__file__).parent / "web" / "index.html").read_text().splitlines() if l.startswith('<link rel="icon"'))
+    csp = "; ".join(["default-src 'none'", f"style-src {csp_hash(style)}", "img-src data:", "connect-src 'none'",
                      "base-uri 'none'", "form-action 'none'"])
     return ("<!doctype html>\n<html lang=\"en-GB\">\n<head>\n"
             f'<meta http-equiv="Content-Security-Policy" content="{csp}">\n'
             '<meta name="referrer" content="no-referrer">\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>Page not found · SOCRIX</title>\n<style>{style}</style>\n</head>\n<body>\n<main>\n"
+            f"<title>Page not found - SOCRIX</title>\n{icon}\n<style>{style}</style>\n</head>\n<body>\n<main>\n"
             "<h1>Page not found</h1>\n<p>This address is not part of the SOCRIX report.</p>\n"
             f'<p><a href="{base}">Open the SOCRIX report</a></p>\n</main>\n</body>\n</html>\n')
 
@@ -254,7 +251,7 @@ def _export(a):
         print(f"Evidence snapshot written: {d} ({len(EVIDENCE_TABLES)} Parquet files, manifest.json, SHA256SUMS)")
         return
     p = export_static(Path(a.out), include_notes=a.include_notes)
-    print(f"Static report written: {p} ({p.stat().st_size / 1e6:.1f} MB) — open it in any browser, no server needed")
+    print(f"Static report written: {p} ({p.stat().st_size / 1e6:.1f} MB); open it in any browser, no server needed")
 
 
 def _demo(a):
@@ -263,7 +260,7 @@ def _demo(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="socrix", description="SOCRIX — SOC assurance analytics (built for SIH26157)")
+    ap = argparse.ArgumentParser(prog="socrix", description="SOCRIX: SOC assurance analytics (built for SIH26157)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in (("demo", _demo), ("generate", _gen)):
         p = sub.add_parser(name); p.add_argument("--seed", type=int, default=C.RANDOM_SEED); p.set_defaults(fn=fn)

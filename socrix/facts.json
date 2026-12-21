@@ -1,6 +1,6 @@
 {
   "measured": "2026-12-21",
-  "source": "docs/VALIDATION.md: every figure comes from the final runs on commit 30c38f1",
+  "source": "docs/VALIDATION.md: every figure comes from the final runs on commit 30c38f1; accessibility from the 1.1.0 dashboard",
   "default_seed": {"detected": 34, "planted": 34, "false_positives": 0, "related_cofindings": 9},
   "seed_sweep": {"seeds": 10, "detected": 336, "planted": 340, "false_positives": 0},
   "holdout": {"seeds": 20, "first_seed": 2026001, "last_seed": 2026020, "detected": 672, "planted": 680, "abstained": 3,
@@ -11,8 +11,8 @@
   "demo": {"entities": 16, "alerts": 41153, "workflow_rows": 165574, "score_seconds": 2.3, "run_seconds": 5.8, "peak_memory_gb": 0.54},
   "scale": {"entities": 48, "alerts": 127452, "workflow_rows": 525287, "score_seconds": 8.6, "score_runs": [8.6, 8.8, 9.4],
             "run_seconds": 18.0, "peak_memory_gb": 1.02, "score_peak_memory_gb": 0.92},
-  "accessibility": {"axe_version": "4.14.1", "views": 22, "violations": 0, "date": "2026-12-21"},
+  "accessibility": {"axe_version": "4.14.1", "views": 22, "violations": 0, "date": "2026-12-22"},
   "catalogue": {"indicators": 12, "areas_covered": 7, "areas": 8},
   "attack": {"version": "20.1", "tactics": 15},
-  "tests": 393
+  "tests": 414
 }

@@ -215,7 +215,7 @@ def test_docs_agree_with_facts():
     d, s, i, sp = f["default_seed"], f["seed_sweep"], f["independent"], f["specificity"]
     assert f"{d['detected']}/{d['planted']} (100%)" in val
     assert f"{s['detected']}/{s['planted']} ({100 * s['detected'] / s['planted']:.1f}%)" in val
-    assert f"{i['total']} indicator rows" in val and f"{i['matched']} of {i['total']} indicator rows identical" in readme
+    assert f"{i['total']} indicator rows" in val and f"{i['matched']} of {i['total']} indicator values identical" in readme
     assert f"0 false positives in {sp['runs']} runs" in val
     assert sp["runs"] == sp["default_runs"] + sp["sweep_runs"] + sp["holdout_runs"] + sp["sensitivity_runs"] + sp["scale_runs"]
 
@@ -229,7 +229,7 @@ def test_facts_count_every_test(request):
 
 # ---- D01 dashboard wording ----------------------------------------------------------------------------------------
 def test_detection_sensitivity_title():
-    assert '<h2 id="dlh">Detection sensitivity</h2>' in APP_JS and "Sensitivity profile" not in APP_JS
+    assert 'tableSec("Detection sensitivity"' in APP_JS and "Sensitivity profile" not in APP_JS
 
 
 # ---- T01 unused code and dependency removed ----------------------------------------------------------------------

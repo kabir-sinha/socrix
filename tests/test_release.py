@@ -54,7 +54,7 @@ def test_snapshot_is_audit_logged_and_stamped(snapshot, built):
     from socrix.audit import head, verify
     out, before = snapshot
     m = json.loads((out / "manifest.json").read_text())
-    assert m["stamp"] == built["results"]["meta"]["stamp"] and m["engine"] == "1.0.0"
+    assert m["stamp"] == built["results"]["meta"]["stamp"] and m["engine"] == "1.1.0"
     entries = [json.loads(l) for l in built["C"].AUDIT_LOG.read_text().splitlines() if l.strip()]
     ev = [e for e in entries if e["event"] == "evidence_export"]
     assert ev and ev[-1]["detail"]["manifest_sha256"] == hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest()
@@ -74,22 +74,22 @@ def test_snapshot_refuses_a_folder_with_files(built, tmp_path, capsys):
 
 
 # ---- F02 version ---------------------------------------------------------------------------------------------
-def test_version_is_one_point_zero():
+def test_version_is_the_same_everywhere():
     import socrix
     from socrix import config as C
     py = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert py["version"] == socrix.__version__ == C.ENGINE_VERSION == "1.0.0"
+    assert py["version"] == socrix.__version__ == C.ENGINE_VERSION == "1.1.0"
     assert py["requires-python"] == ">=3.12"
 
 
 def test_api_reports_the_version(built):
     from fastapi.testclient import TestClient
     from socrix.api import app
-    assert TestClient(app, base_url="http://127.0.0.1").get("/api/meta").json()["engine"] == "1.0.0"
+    assert TestClient(app, base_url="http://127.0.0.1").get("/api/meta").json()["engine"] == "1.1.0"
 
 
 # ---- F03 dashboard wording ------------------------------------------------------------------------------------
-NOTE = "Demonstration dataset (SimSOC, synthetic). Not data from any real organisation."
+NOTE = "Demonstration dataset (SimSOC, synthetic)."
 
 
 def test_one_synthetic_data_note():
@@ -103,7 +103,7 @@ def test_one_synthetic_data_note():
 
 def test_affiliation_wording():
     assert "Built for SIH26157 (problem statement from NTRO/NCIIPC)" in APP_JS
-    assert "Not affiliated with or endorsed by NTRO, NCIIPC or MITRE." in APP_JS
+    assert "Not affiliated with or endorsed by NTRO, NCIIPC or MITRE." in APP_JS and 'affiliation: "Not affiliated with NTRO, NCIIPC or MITRE."' in APP_JS
     # split literals: no tracked file contains a banned phrase whole
     patterns = (r"\bfor " + "NCIIPC\\b", "Government of " + "India", r"(?i)\bdeploy" + r"ed\b", r"(?i)\boffic" + r"ial\b",
               "UX" + "4G", "NCIIPC " + "look")
@@ -132,11 +132,12 @@ def test_privacy_page():
     assert '["privacy", "Privacy", "#/privacy"]' in APP_JS and 'p[0] === "privacy"' in APP_JS
     body = APP_JS[APP_JS.index("function viewPrivacy()"):APP_JS.index("/* ---------- theme toggle")]
     assert "socrix-theme" in body and "GitHub, which may log visitor IP addresses" in body and "no requests to other sites" in body
+    assert body.count("Not data from any real organisation.") == APP_JS.count("Not data from any real organisation.") == 1
     assert NOTE not in body                                              # the note stays in the footer only
 
 
 def test_accessibility_claim_is_an_aim():
-    assert APP_JS.lower().count("aims to meet wcag 2.2 aa") == 2          # trust list and privacy page
+    assert APP_JS.lower().count("aims to meet wcag 2.2 aa") == 2          # validation table and privacy page
     assert "WCAG 2 A/AA" not in APP_JS and "0 automated" not in APP_JS
 
 
@@ -169,31 +170,31 @@ def test_retired_wording_is_gone():
 
 
 def test_index_is_described_once_as_a_prioritisation_measure():
-    readme, arch = (ROOT / "README.md").read_text(), (ROOT / "docs" / "ARCHITECTURE.md").read_text()
-    for name, text in (("README", readme), ("ARCHITECTURE", arch), ("app.js", APP_JS)):
+    arch = (ROOT / "docs" / "ARCHITECTURE.md").read_text()
+    for name, text in (("ARCHITECTURE", arch), ("app.js", APP_JS)):
         assert text.count("prioritisation measure") == 1 and text.count("higher = more attention") == 1, name
-    assert APP_JS.count("${esc(SITE.indexNote)}") == 1
+    assert (ROOT / "README.md").read_text().count("Supervisory Attention Index (0 to 100, higher means more attention)") == 1
 
 
 def test_headline_matches_the_benchmark(built):
     b = built["bench"]
-    line = (f"{b['detected']} of {b['planted']} planted weaknesses, {b['related']} related co-findings, "
-            f"none on the {len(b['clean_entities'])} clean entities")
+    tail = f"{b['related']} related co-findings, none on the {len(b['clean_entities'])} clean entities"
     assert b["false_positives"] == 0 and b["clean_entity_false_positives"] == 0
-    assert (ROOT / "README.md").read_text().count(line) == 2 and line in (ROOT / "docs" / "VALIDATION.md").read_text()
+    assert (ROOT / "README.md").read_text().count(f"{b['detected']} of {b['planted']} detected, {tail}") == 1
+    assert f"{b['detected']} of {b['planted']} planted weaknesses, {tail}" in (ROOT / "docs" / "VALIDATION.md").read_text()
 
 
 def test_vendor_claim_matches_the_code():
     from socrix import schema
     assert set(schema.DIALECTS) == {"canonical", "vendorB"} and (ROOT / "socrix" / "adapters" / "guide.py").is_file()
-    assert "configurable vendor mappings (two formats plus a GUIDE adapter)" in (ROOT / "README.md").read_text()
+    assert "configurable vendor mappings (two formats plus a Microsoft GUIDE adapter)" in (ROOT / "README.md").read_text()
 
 
 # ---- A07 what is synthetic, what is this period, how many rows ----------------------------------------------------
-def test_overview_marks_synthetic_data_beside_the_heading(built):
+def test_overview_marks_the_benchmark_as_synthetic(built):
     assert built["results"]["meta"]["synthetic"] is True
     view = APP_JS[APP_JS.index("async function viewOverview("):APP_JS.index("/* ---------- entities ---------- */")]
-    assert 'm.synthetic ? \' <span class="chip txt synth">Synthetic data</span>\'' in view
+    assert "Benchmark (synthetic): <a href=\"#/validation\">${fmtInt(bench.detected)} of ${fmtInt(bench.planted)} planted weaknesses detected" in view
     assert "SITE.disclosure" not in view                                  # the full note stays in the footer, once
 
 
@@ -208,8 +209,11 @@ def test_synthetic_mark_needs_every_profile():
 
 def test_benchmark_and_period_figures_are_separate():
     view = APP_JS[APP_JS.index("async function viewOverview("):APP_JS.index("/* ---------- entities ---------- */")]
-    period, bench = view.index("`This period · "), view.index("`Benchmark (synthetic) · ")
-    assert period < view.index('"Entities assessed"') < bench < view.index('"Planted weaknesses detected"')
+    table = view[view.index('"This period at a glance"'):view.index("after: bench")]
+    names = ["Entities assessed", "Entities with findings", "Findings (concern", "Review group", "Missing submissions", "Audit chain"]
+    marks = [table.index(n) for n in names]
+    assert marks == sorted(marks)
+    assert "bench." not in table
 
 
 def test_static_evidence_says_how_many_rows_it_shows(built, tmp_path):

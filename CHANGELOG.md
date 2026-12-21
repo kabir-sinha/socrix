@@ -2,7 +2,30 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — 2026-12-21
+## [1.1.0] - 2026-12-22
+
+### Added
+- Information buttons for SAI, concern, P(top 3), the Wilson lower bound and the peer group.
+- Numbered tables with a source line; labelled axes on every chart; page titles and an icon in the browser tab.
+- Design test: contrast of every colour pair in both themes, type scale, wording and number format.
+- Site checker rules for embedded fonts, a favicon that is not a data URI, and long dashes.
+
+### Changed
+- Dashboard design: flat sections, system fonts, one type scale, one concern scale for light and dark, and shorter text.
+- The overview opens with one table of headline figures; review packs are grouped by indicator, with random controls apart.
+- On a narrow page, wide tables become blocks of labelled values, so no text is cut off.
+- Explanations use words instead of operators ("at least 70%", "acknowledge, then close").
+- Concern is a whole number on every page, percentages have one decimal, and a missing value is always "n/a".
+- A new page starts at the top with its heading focused; Back and Forward return to the old position.
+- Team and event details are on the About page only; the data stamp is on Audit and lineage only.
+- Script and style hashes for the Content-Security-Policy are read with an HTML parser.
+- README rewritten; hyphens replace long dashes in every file.
+- All published values are unchanged.
+
+### Removed
+- Bundled fonts and their licence texts.
+
+## [1.0.0] - 2026-12-21
 
 ### Added
 - Evidence states: "no comparable peers", "evidence not supplied" and "no usable submission", none of them scored as behaviour.
@@ -36,4 +59,5 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Removed
 - Interactive API documentation page.
 
+[1.1.0]: https://github.com/kabir-sinha/socrix/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/kabir-sinha/socrix/releases/tag/v1.0.0

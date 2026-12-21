@@ -18,18 +18,10 @@ permission of The MITRE Corporation. MITRE ATT&CK® and ATT&CK® are registered
 trademarks of The MITRE Corporation.
 
 ------------------------------------------------------------------------------
-Fonts
-------------------------------------------------------------------------------
-Files:   socrix/web/fonts/ibm-plex-mono-*.woff2 (IBM Plex Mono)
-         socrix/web/fonts/noto-sans-*.woff2 (Noto Sans)
-Licence: SIL Open Font License 1.1; full texts in socrix/web/fonts/OFL-*.txt.
-These files remain under the OFL and are not covered by the Apache License.
-
-------------------------------------------------------------------------------
 Microsoft GUIDE dataset (not included)
 ------------------------------------------------------------------------------
 socrix/adapters/guide.py converts the public Microsoft GUIDE dataset, licensed
-under the Community Data License Agreement – Permissive 2.0. The dataset is
+under the Community Data License Agreement - Permissive 2.0. The dataset is
 not included in this repository.
 
 ------------------------------------------------------------------------------

@@ -351,11 +351,11 @@ def test_review_group_is_p_top3_at_the_set_level(built):
     assert group == {k for k, e in ents.items() if e["p_top3"] >= level} == {"PWR-02", "PWR-03", "PWR-06", "BFS-02", "BFS-06"}
 
 
-def test_queue_order_missing_then_group_then_rank():
+def test_overview_order_glance_missing_group_rank():
     view = APP_JS[APP_JS.index("async function viewOverview("):APP_JS.index("/* ---------- entities ---------- */")]
-    marks = [view.index(s) for s in ('<h2 id="pq">', "Missing submissions (", ">Review group</h3>", ">Exact rank</h3>", '<table class="queue">')]
+    marks = [view.index(s) for s in ('"This period at a glance"', "Missing submissions (", 'tableSec("Review group"', 'tableSec("Concern by capability area"')]
     assert marks == sorted(marks)
-    assert "<b>Missing submissions:</b> none" in view                          # stated even when there is nothing to list
+    assert '["Missing submissions", missing.length ? fmtInt(missing.length) : "none"]' in view                          # stated even when there is nothing to list
 
 
 def test_missing_submission_is_listed_in_the_overview_and_the_report(scored, monkeypatch, tmp_path, capsys):

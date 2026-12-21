@@ -15,7 +15,7 @@ EG-01:
   track: peer
   brief: "EG(i), UC(i)"
   sample_cases: true
-  template: "{k} of {n} high/critical alerts were closed with no investigation step (acknowledge -> close only)"
+  template: "{k} of {n} high/critical alerts were closed with no investigation step (acknowledge, then close)"
 EG-02:
   name: Implausibly fast closure of high/critical alerts
   area: Investigation
@@ -56,7 +56,7 @@ EG-04:
   track: peer
   brief: "EG(iv), UC(vii)"
   sample_cases: true
-  template: "{k} of {n} case notes are near-identical (TF-IDF cosine >= 0.9) to notes on other assets"
+  template: "{k} of {n} case notes are near-identical (TF-IDF cosine of at least 0.9) to notes on other assets"
 EG-05:
   rate: true
   name: Repeat alerts on the same asset and technique without remediation
@@ -70,7 +70,7 @@ EG-05:
   track: peer
   brief: "UC(ii)"
   sample_cases: true
-  template: "{k} of {n} recurring asset+technique patterns (>= 3 alerts) show no remediation or root cause"
+  template: "{k} of {n} recurring asset+technique patterns (at least 3 alerts) show no remediation or root cause"
 EG-07:
   rate: true
   name: FP/BP closures with no enrichment step
@@ -100,7 +100,7 @@ NS-01:
   sample_cases: false
   template: "{k} of {n} critical assets produced no alerts at all"
 NS-02:
-  name: Expected ATT&CK tactics absent (seen by >= 70% of comparable peers)
+  name: Expected ATT&CK tactics absent (seen by at least 70% of comparable peers)
   area: Threat Detection
   gap: negative_space
   unit: count of expected tactics absent

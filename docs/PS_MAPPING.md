@@ -27,10 +27,10 @@ The statement lists 17 functional requirements in four groups.
 
 | Group | What the group asks for, in short | How SOCRIX meets it | Where |
 |---|---|---|---|
-| Ingestion (FR1–FR3) | Accept periodic SOC record submissions from many entities, in their own formats, and check them | Each file gets a SHA-256 receipt; configurable vendor mappings, two formats plus a GUIDE adapter, lead to one schema (FR2); every row is validated and failures go to a reject log with a reason; analysts are pseudonymised and notes redacted | `socrix/intake.py`, `socrix/schema.py`, `socrix/adapters/guide.py` |
-| Analytics (FR4–FR10) | Measure how well each SOC executes, find what is missing, compare SOCs fairly and rank what to look at | 12 indicators of execution gaps, negative space and workload; Wilson lower bounds, modified z against comparable peers and policy rules; power-mean Supervisory Attention Index with rank ranges; controls view of the weakest-handled detectors (FR10) | `socrix/indicators.py`, `socrix/scoring.py`, `socrix/stats.py`, `socrix/prioritise.py`, `socrix/catalogue.yaml` |
-| Explainability (FR11–FR14) | Explain every result and trace it to its evidence | One plain sentence per finding from fixed templates; drill-down from the index to the alerts, cases and source rows; lineage to file and row; hash-chained audit log | `socrix/prioritise.py`, `socrix/api.py`, `socrix/audit.py` |
-| Reporting (FR15–FR17) | Give supervisors views, reports and next steps | Dashboard; review packs (targeted cases plus a random control sample); self-contained offline report; evidence snapshot with a SHA-256 manifest | `socrix/web/`, `socrix/cli.py` |
+| Ingestion (FR1-FR3) | Accept periodic SOC record submissions from many entities, in their own formats, and check them | Each file gets a SHA-256 receipt; configurable vendor mappings, two formats plus a GUIDE adapter, lead to one schema (FR2); every row is validated and failures go to a reject log with a reason; analysts are pseudonymised and notes redacted | `socrix/intake.py`, `socrix/schema.py`, `socrix/adapters/guide.py` |
+| Analytics (FR4-FR10) | Measure how well each SOC executes, find what is missing, compare SOCs fairly and rank what to look at | 12 indicators of execution gaps, negative space and workload; Wilson lower bounds, modified z against comparable peers and policy rules; power-mean Supervisory Attention Index with rank ranges; controls view of the weakest-handled detectors (FR10) | `socrix/indicators.py`, `socrix/scoring.py`, `socrix/stats.py`, `socrix/prioritise.py`, `socrix/catalogue.yaml` |
+| Explainability (FR11-FR14) | Explain every result and trace it to its evidence | One plain sentence per finding from fixed templates; drill-down from the index to the alerts, cases and source rows; lineage to file and row; hash-chained audit log | `socrix/prioritise.py`, `socrix/api.py`, `socrix/audit.py` |
+| Reporting (FR15-FR17) | Give supervisors views, reports and follow-up actions | Dashboard; review packs (targeted cases plus a random control sample); self-contained offline report; evidence snapshot with a SHA-256 manifest | `socrix/web/`, `socrix/cli.py` |
 
 ## Brief items to indicators
 
@@ -83,7 +83,7 @@ note at all, is also a completeness finding (NS-08); a missing asset list is not
 |---|---|
 | Air-gapped | Once installed it runs with no network; the ATT&CK reference data ships in the repository. |
 | No internet | The dashboard and report load nothing from other sites; the report's content security policy blocks every request. |
-| No cloud or SaaS | Runs on one machine; the API answers only on 127.0.0.1, localhost or [::1]. |
+| No cloud or SaaS | Runs on one computer; the API answers only on 127.0.0.1, localhost or [::1]. |
 | No externally hosted AI | Findings come from rules and statistics; explanations from fixed templates. |
 | Local processing | DuckDB evidence store and results stay in the working folder (`SOCRIX_HOME`). |
 
@@ -96,6 +96,6 @@ note at all, is also a completeness finding (NS-08); a missing asset list is not
 | Analytics methodology | [ARCHITECTURE.md](ARCHITECTURE.md) method section; `socrix/catalogue.yaml` |
 | Data requirements | "Data assumed" above; `socrix/schema.py` |
 | Working system | The `socrix` package; the live demonstration on GitHub Pages; `socrix demo` |
-| Infrastructure | One laptop, offline; [ARCHITECTURE.md](ARCHITECTURE.md) operating section; [VALIDATION.md](VALIDATION.md) timings |
+| Infrastructure | On one computer, offline; [ARCHITECTURE.md](ARCHITECTURE.md) operating section; [VALIDATION.md](VALIDATION.md) timings |
 | Validation methodology | [VALIDATION.md](VALIDATION.md); `socrix verify` |
 | Operating requirements | [README](../README.md) quick start; [SECURITY.md](../SECURITY.md); [privacy.md](privacy.md) |

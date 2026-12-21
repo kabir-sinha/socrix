@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "socrix"
-version = "1.0.0"
-description = "SOCRIX — Supervisory analytics for SOC assessment (SIH26157, NTRO/NCIIPC). Offline, explainable, air-gap ready."
+version = "1.1.0"
+description = "SOCRIX: Supervisory analytics for SOC assessment (SIH26157, NTRO/NCIIPC). Offline, explainable, air-gap ready."
 requires-python = ">=3.12"
 dependencies = [
   "pandas>=2.2",
@@ -27,7 +27,7 @@ socrix = "socrix.cli:main"
 include = ["socrix*"]
 
 [tool.setuptools.package-data]
-socrix = ["catalogue.yaml", "facts.json", "web/*", "web/fonts/*"]
+socrix = ["catalogue.yaml", "facts.json", "web/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

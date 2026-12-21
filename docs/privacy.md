@@ -18,7 +18,7 @@ Pseudonyms are stable within a CSE and unlinkable across CSEs. The key comes fro
 ## What the software does not do
 
 - No accounts, sign-in, cookies or analytics.
-- No network calls to other hosts at run time. The local dashboard talks only to its own server on 127.0.0.1, uses bundled fonts and makes no requests to other sites. The offline report blocks every network request.
+- No network calls to other hosts at run time. The local dashboard talks only to its own server on 127.0.0.1, uses system fonts and makes no requests to other sites. The offline report blocks every network request.
 - On the published site, GitHub serves the page and may log visitor IP addresses.
 - No external AI or language-model service.
 

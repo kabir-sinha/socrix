@@ -1,11 +1,15 @@
 """Security regression tests: API surface, headers, CSV export, audit chain, report embedding, intake key rule."""
-import base64, hashlib, json, os, re, subprocess, sys
+import base64, hashlib, importlib.util, json, os, re, subprocess, sys
 from pathlib import Path
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
+from socrix.htmlblocks import inline_blocks
 
 ROOT = Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("check_static_site", ROOT / "scripts" / "check_static_site.py")
+CHK = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(CHK)
 CSV = "/api/entity/PWR-03/review-pack.csv"
 
 
@@ -60,7 +64,7 @@ def test_security_headers(client, path):
 
 def test_server_csp_allows_only_the_theme_script(client):
     html = client.get("/").text
-    inline = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    inline = inline_blocks(html, "script")
     assert len(inline) == 1
     digest = base64.b64encode(hashlib.sha256(inline[0].encode()).digest()).decode()
     script_src = next(d for d in client.get("/").headers["content-security-policy"].split("; ") if d.startswith("script-src "))
@@ -84,12 +88,15 @@ def test_report_csp_hashes_every_inline_block(report):
     policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', report).group(1)
     d = dict(x.split(" ", 1) for x in policy.split("; "))
     sha = lambda b: "'sha256-%s'" % base64.b64encode(hashlib.sha256(b.encode()).digest()).decode()
-    scripts = re.findall(r"<script>(.*?)</script>", report, flags=re.S)
-    styles = re.findall(r"<style>(.*?)</style>", report, flags=re.S)
+    scripts = inline_blocks(report, "script")
+    styles = inline_blocks(report, "style")
     assert len(scripts) == 3 and len(styles) == 1
     assert d["script-src"].split() == [sha(s) for s in scripts] and d["style-src"].split() == [sha(s) for s in styles]
     assert d["connect-src"] == "'none'" and d["default-src"] == "'none'" and "unsafe-eval" not in policy
-    assert not re.search(r"<script[^>]*\ssrc=|<link[^>]*\shref=", report)
+    assert "font-src" not in d and d["img-src"] == "data:"
+    page = CHK.Page(report)
+    assert not [a for t, a in page.tags if t == "script" and "src" in a]
+    assert [a["href"][:19] for t, a in page.tags if t == "link"] == ["data:image/svg+xml,"]      # the favicon
 
 
 # ---- S04 CSV formula guard ------------------------------------------------------------------------------

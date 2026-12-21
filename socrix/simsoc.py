@@ -1,7 +1,7 @@
-"""SimSOC — synthetic Supervisory Data Submissions with planted, labelled weaknesses.
+"""SimSOC: synthetic Supervisory Data Submissions with planted, labelled weaknesses.
 
 Generates 16 CSEs (8 Power, 8 BFSI) x 3 monthly periods. Each weakness archetype is planted in a
-known entity/period and recorded in ground_truth.json. Detection code never reads this file —
+known entity/period and recorded in ground_truth.json. Detection code never reads this file:
 only socrix.benchmark does (blind-evaluation discipline, Blueprint Part H/V1).
 
 Two submission dialects are emitted (canonical CSV and a vendor-style export with renamed
