@@ -8,6 +8,7 @@ import pandas as pd
 from . import attack, config as C, indicators as I, scoring as SC, prioritise as P
 from .audit import audit, head
 from .files import atomic_write_text
+from .intake import SYNTHETIC_MARK
 
 
 def load(db_path=C.DB_PATH) -> dict[str, pd.DataFrame]:
@@ -32,6 +33,15 @@ def _clean(o):
     return o
 
 
+def is_synthetic(profiles: pd.DataFrame) -> bool:
+    """True only if every entity profile carries the synthetic-data mark."""
+    return "dataset" in profiles and bool(len(profiles)) and bool((profiles.dataset == SYNTHETIC_MARK).all())
+
+
+def _int(v):
+    return None if v is None or pd.isna(v) else int(v)
+
+
 def receipts_digest(sha256s) -> str:
     """SHA-256 over every receipt hash (sorted, one per line) and their count: binds a score run to all its inputs."""
     hs = sorted(str(h) for h in sha256s)
@@ -49,13 +59,21 @@ def sample_seeds(entities, key: bytes | None = None) -> tuple[dict, dict]:
     return seeds, dict(mode="keyed", run_id=run_id)
 
 
+def rule_hashes() -> dict:
+    """SHA-256 of what decides a score besides the submissions: settings (values by name), catalogue file, ATT&CK file."""
+    settings = json.dumps({k: getattr(C, k) for k in C.SCORING_SETTINGS}, sort_keys=True)
+    digest = lambda b: hashlib.sha256(b).hexdigest()
+    return dict(config_sha256=digest(settings.encode()), catalogue_sha256=digest(I.CATALOGUE_FILE.read_bytes()),
+                attack_sha256=digest(C.ATTACK_REF.read_bytes()))
+
+
 def data_stamp(data: dict) -> dict:
     """What a set of results was computed from. Depends only on the inputs and versions (no clock), so a
     rerun on the same submissions gives the same stamp."""
     created = data["alerts"].created_ts
     return dict(as_of=created.max().date().isoformat() if len(created) else None,
                 inputs_sha256=receipts_digest(data["receipts"].sha256), input_files=int(len(data["receipts"])),
-                engine=C.ENGINE_VERSION, catalogue=C.CATALOGUE_VERSION, attack=attack.version())
+                engine=C.ENGINE_VERSION, catalogue=C.CATALOGUE_VERSION, attack=attack.version(), **rule_hashes())
 
 
 def run(db_path=C.DB_PATH) -> dict:
@@ -83,10 +101,13 @@ def run(db_path=C.DB_PATH) -> dict:
         a_ids = al_e.alert_id.tolist()
         noinv = set(sce[sce.indicator == "EG-01"].evidence.iloc[0]) if len(sce[sce.indicator == "EG-01"]) else set()
         nonen = set(sce[sce.indicator == "EG-07"].evidence.iloc[0]) if len(sce[sce.indicator == "EG-07"]) else set()
+        completeness = sce[sce.indicator == "NS-08"].iloc[0]
         entities[e] = dict(
+            missing_reason=completeness.no_usable if cur.submission != "usable" else None,
+            review_group=bool(cur.p_top3 >= C.REVIEW_GROUP_P),
             entity_id=e, sector=prof.loc[e, "sector"], size_band=prof.loc[e, "size_band"],
-            sai=cur.sai, coverage=int(cur.coverage), areas=cur.areas, findings=cur.findings,
-            p_rank1=cur.p_rank1, p_top3=cur.p_top3, rank_min=int(cur.rank_min), rank_max=int(cur.rank_max),
+            submission=cur.submission, sai=cur.sai, coverage=int(cur.coverage), areas=cur.areas, findings=cur.findings,
+            p_rank1=cur.p_rank1, p_top3=cur.p_top3, rank_min=_int(cur.rank_min), rank_max=_int(cur.rank_max),
             trend=[dict(period=r.period, sai=r.sai, n_findings=int(r.n_findings)) for r in e_rows.itertuples()],
             indicators={r.indicator: {k: getattr(r, k) for k in (
                 "indicator", "name", "area", "gap", "brief", "status", "k", "n", "value", "display", "median", "mad",
@@ -107,8 +128,9 @@ def run(db_path=C.DB_PATH) -> dict:
     receipts = data["receipts"]
     results = dict(
         meta=dict(engine=C.ENGINE_VERSION, catalogue=C.CATALOGUE_VERSION, attack=attack.version(),
-                  stamp=data_stamp(data),
+                  stamp=data_stamp(data), synthetic=is_synthetic(data["profiles"]),
                   periods=periods, latest=latest, power_mean_p=C.POWER_MEAN_P, finding_threshold=C.FINDING_THRESHOLD,
+                  review_group_p=C.REVIEW_GROUP_P,
                   uncertainty_draws=C.UNCERTAINTY_DRAWS, capability_areas=C.CAPABILITY_AREAS,
                   counts={k: int(len(v)) for k, v in data.items()}),
         entities=entities, distributions=dist,
@@ -131,7 +153,7 @@ def run(db_path=C.DB_PATH) -> dict:
     con.register("tmp", ev); con.execute("CREATE TABLE indicator_evidence AS SELECT * FROM tmp"); con.unregister("tmp")
     con.close()
     top = sorted(entities.values(), key=lambda x: -(x["sai"] or 0))[:5]
-    audit("score_run", dict(latest=latest, receipts=len(receipts), receipts_digest=receipts_digest(receipts.sha256),
+    audit("score_run", dict(latest=latest, receipts=len(receipts), receipts_digest=receipts_digest(receipts.sha256), **rule_hashes(),
                             sampling=sampling, top=[(t["entity_id"], round(t["sai"] or 0, 1)) for t in top]))
     results["meta"]["audit"] = head()       # chain head and entry count right after this run's entry
     atomic_write_text(C.RESULTS, json.dumps(results, default=str))

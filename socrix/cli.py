@@ -41,8 +41,15 @@ def _score(a):
     r = pipeline.run(C.DB_PATH)
     ents = sorted(r["entities"].values(), key=lambda e: -(e["sai"] or 0))
     print(f"Scored {len(ents)} entities for {r['meta']['latest']} in {time.time() - t:.1f}s")
+    missing = [f"{e['entity_id']} ({e['missing_reason']})" for e in ents if e["submission"] != "usable"]
+    print("  Missing submissions:", "; ".join(missing) or "none")
+    print(f"  Review group, P(top 3) at least {C.REVIEW_GROUP_P:.0%}:",
+          ", ".join(sorted(e["entity_id"] for e in ents if e["review_group"])) or "none")
     for e in ents:
-        print(f"  {e['entity_id']:<8} SAI {e['sai'] or 0:5.1f}  rank {e['rank_min']}-{e['rank_max']}  findings: {', '.join(e['findings']) or '-'}")
+        sai = "    -" if e["sai"] is None else f"{e['sai']:5.1f}"
+        rank = "-" if e["rank_min"] is None else f"{e['rank_min']}-{e['rank_max']}"
+        print(f"  {e['entity_id']:<8} SAI {sai}  rank {rank}  findings: {', '.join(e['findings']) or '-'}"
+              + (f"  ({e['submission']})" if e["submission"] != "usable" else ""))
 
 
 def _bench(a):

@@ -56,8 +56,14 @@ def wilson(k, n, z=1.96):
     return max(v, 0.0)
 
 keys = profiles[['entity_id', 'period']].drop_duplicates().sort_values(['entity_id', 'period'])
-sector = {(r.entity_id, r.period): r.sector for r in profiles.itertuples()}
-sizeb = {(r.entity_id, r.period): r.size_band for r in profiles.itertuples()}
+# expected roster: from an entity's first profile on, one row per period in the store
+allp = sorted(set(keys.period))
+start = keys.groupby('entity_id').period.min()
+keys = pd.DataFrame([(e, p) for e in start.index for p in allp if p >= start[e]], columns=['entity_id', 'period'])
+one = profiles.drop_duplicates('entity_id').set_index('entity_id')
+sector = {(e, p): one.sector[e] for e, p in keys.itertuples(index=False)}
+sizeb = {(e, p): one.size_band[e] for e, p in keys.itertuples(index=False)}
+usable = set(zip(alerts.entity_id, alerts.period))
 
 # tactic sets for NS-02
 tacset = {}
@@ -66,6 +72,17 @@ for (e, p), g in a.groupby(['entity_id', 'period']):
     for t in g.technique_id.unique():
         s |= tactics_of(t)
     tacset[(e, p)] = s
+
+# evidence supplied per submission: a file with a receipt; notes when any case carries one
+FILE_OF = {'cases': 'cases.json', 'workflow': 'workflow.csv', 'escalations': 'escalations.csv', 'assets': 'assets.csv'}
+NEEDS = {'EG-01': ['cases', 'workflow'], 'EG-02': ['cases', 'workflow'], 'EG-03': ['cases', 'workflow', 'escalations'],
+         'EG-04': ['cases', 'notes'], 'EG-05': ['cases', 'workflow'], 'EG-07': ['cases', 'workflow'],
+         'NS-01': ['assets'], 'NS-03': ['cases', 'workflow'], 'NS-05': ['assets']}
+got = set(zip(receipts.entity_id, receipts.period, receipts.file))
+
+# completeness rule: cases, workflow, escalations and notes are required; assets are optional
+def incomplete(e, p, noted):
+    return any((e, p, FILE_OF[x]) not in got for x in ('cases', 'workflow', 'escalations')) or not noted
 
 rows = []
 for e, p in keys.itertuples(index=False):
@@ -91,7 +108,8 @@ for e, p in keys.itertuples(index=False):
     # EG-04
     cc = C.merge(alerts[['alert_id', 'asset_id']], on='alert_id', how='left')
     n = len(cc); k = 0
-    if n > 1:
+    noted = bool((cc.note.fillna('').astype(str).str.strip() != '').any()) if n else False
+    if n > 1 and noted:
         X = TfidfVectorizer(min_df=1).fit_transform(cc.note.fillna('').tolist())
         S = cosine_similarity(X)
         np.fill_diagonal(S, -1)
@@ -118,7 +136,7 @@ for e, p in keys.itertuples(index=False):
     out['NS-01'] = (k, n, wilson(k, n))
     # NS-02
     sec = sector[(e, p)]
-    peers = [x for x in keys.itertuples(index=False) if x[1] == p and x[0] != e and sector[(x[0], x[1])] == sec]
+    peers = [x for x in keys.itertuples(index=False) if (x[0], x[1]) in usable and x[1] == p and x[0] != e and sector[(x[0], x[1])] == sec]
     if peers:
         cnt = {}
         for pe in peers:
@@ -149,11 +167,22 @@ for e, p in keys.itertuples(index=False):
     else:
         out['WL-01'] = (0, 0, None)
     for ind, (k, n, v) in out.items():
-        rows.append(dict(entity_id=e, period=p, indicator=ind, k=k, n=n, value=v))
+        if (e, p) not in usable and ind != 'NS-08':
+            k, n, v = 0, 0, None
+        lacking = [x for x in NEEDS.get(ind, []) if (not noted if x == 'notes' else (e, p, FILE_OF[x]) not in got)]
+        if lacking:
+            k, n, v = 0, 0, None
+        rows.append(dict(entity_id=e, period=p, indicator=ind, k=k, n=n, value=v, lacking=bool(lacking),
+                         gap=ind == 'NS-08' and (e, p) in usable and incomplete(e, p, noted)))
 
 df = pd.DataFrame(rows)
 df['min_n'] = df.indicator.map(lambda i: cat[i]['min_n'])
-df['status'] = np.where(df.value.isna() | (df.n < df.min_n), 'insufficient', 'assessed')
+df['status'] = np.where(df.value.isna() | (df.n < df.min_n), 'insufficient evidence', 'assessed')
+df.loc[df.lacking, 'status'] = 'evidence not supplied'
+df.loc[df.gap, 'status'] = 'assessed'
+df['usable'] = [(r.entity_id, r.period) in usable for r in df.itertuples()]
+df.loc[~df.usable, 'status'] = 'no usable submission'
+df.loc[~df.usable & (df.indicator == 'NS-08'), 'status'] = 'assessed'
 df['sector'] = [sector[(r.entity_id, r.period)] for r in df.itertuples()]
 df['size_band'] = [sizeb[(r.entity_id, r.period)] for r in df.itertuples()]
 
@@ -171,10 +200,17 @@ def ns01_policy(r):
     return min(100.0, 60 + 10 * (r.k - 1)) if pf < 0.01 else 0.0
 
 out_cols = {c: [] for c in ['median', 'mad_used', 'modz', 'peer_concern', 'policy_concern', 'concern']}
+no_peers = []                                  # rows with a value but nothing to compare it with
 for r in df.itertuples():
     c = cat[r.indicator]
     if r.status != 'assessed':
         for kk in out_cols: out_cols[kk].append(None)
+        continue
+    if not r.usable:                           # completeness rule: concern 100, nothing to compare
+        for kk, vv in zip(out_cols, [None, None, None, 0.0, 100.0, 100.0]): out_cols[kk].append(vv)
+        continue
+    if r.gap and (r.n < r.min_n or r.value is None):      # no rate to judge, the gap alone counts
+        for kk, vv in zip(out_cols, [None, None, None, 0.0, 50.0, 50.0]): out_cols[kk].append(vv)
         continue
     ok = df[(df.indicator == r.indicator) & (df.value.notna()) & (df.n >= df.min_n) & (df.entity_id != r.entity_id)]
     peer = ok[(ok.period == r.period) & (ok.sector == r.sector) & (ok.size_band == r.size_band)]
@@ -206,10 +242,17 @@ for r in df.itertuples():
             pol = 50.0 if (r.n >= 5 and r.value > 0.10) else 0.0
         elif r.indicator == 'NS-08':
             pol = 60.0 if r.value > 0.05 else 0.0
+            if r.gap:
+                pol = max(pol, 50.0)
+    if len(vals) == 0 and pol == 0:
+        no_peers.append(r.Index)
+        for kk in out_cols: out_cols[kk].append(None)
+        continue
     for kk, vv in zip(out_cols, [med, mad_used, M, pc, pol, max(pc, pol)]):
         out_cols[kk].append(vv)
 for kk, vv in out_cols.items():
     df[kk] = vv
+df.loc[no_peers, 'status'] = 'no comparable peers'
 
 df[['entity_id', 'period', 'indicator', 'k', 'n', 'value', 'status', 'median', 'mad_used', 'modz',
     'peer_concern', 'policy_concern', 'concern']].sort_values(['entity_id', 'period', 'indicator']).to_csv(D + 'independent_scores.csv', index=False)
@@ -223,6 +266,6 @@ for (e, p), g in df.groupby(['entity_id', 'period']):
     ga = g[g.status == 'assessed']
     scores = [pm(ga[ga.area == ar].concern) for ar in AREAS if (ga.area == ar).any()]
     finds = sorted(ga[ga.concern >= 50].indicator)
-    ents.append(dict(entity_id=e, period=p, sai=pm(scores) if scores else None, coverage=len(scores), findings=';'.join(finds)))
+    ents.append(dict(entity_id=e, period=p, sai=pm(scores) if scores and (e, p) in usable else None, coverage=len(scores), findings=';'.join(finds)))
 pd.DataFrame(ents).to_csv(D + 'independent_entities.csv', index=False)
 print(len(df), len(ents))

@@ -28,7 +28,7 @@ SAMPLE_KEY = os.environ.get("SOCRIX_SAMPLE_KEY", "").encode() or None   # per-ru
 ALLOWED_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 from . import __version__ as ENGINE_VERSION   # one version: socrix/__init__.py
-CATALOGUE_VERSION = "2026.09"
+CATALOGUE_VERSION = "2026.12"
 
 # ---- statistics ---------------------------------------------------------------
 WILSON_Z = 1.96                 # 95% Wilson interval
@@ -43,6 +43,7 @@ EXPECTED_TACTIC_SHARE = 0.70    # tactic "expected" if seen by >= 70% of compara
 NOTE_SIMILARITY = 0.90          # TF-IDF cosine for near-identical notes
 REPEAT_MIN = 3                  # repeat alerts on same asset+technique per period
 UNCERTAINTY_DRAWS = 2000        # Dirichlet weight draws for rank stability
+REVIEW_GROUP_P = 0.30           # review group: entities whose P(top 3) reaches this level
 TARGETED_SHARE = 0.80           # review pack: 80% targeted / 20% random control
 RANDOM_SEED = 26157
 
@@ -50,6 +51,15 @@ RANDOM_SEED = 26157
 ESCALATION_TOLERANCE = 0.10
 # NS-08 policy tolerance: flag if Wilson LB of rejected-row share exceeds this
 DATA_QUALITY_TOLERANCE = 0.05
+
+# NS-08 completeness rule: concern when an expected entity-period holds no usable alert row
+NO_SUBMISSION_CONCERN = 100.0
+
+# Every setting above that can change a score. The data stamp carries a hash of their values (keys are never included).
+SCORING_SETTINGS = ("WILSON_Z", "MODZ_OUTLIER", "MODZ_CAP", "FINDING_THRESHOLD", "POWER_MEAN_P", "MIN_PEERS", "SILENT_CHANCE",
+                    "SILENT_WINSOR", "EXPECTED_TACTIC_SHARE", "NOTE_SIMILARITY", "REPEAT_MIN", "UNCERTAINTY_DRAWS",
+                    "REVIEW_GROUP_P", "TARGETED_SHARE", "RANDOM_SEED", "ESCALATION_TOLERANCE", "DATA_QUALITY_TOLERANCE",
+                    "NO_SUBMISSION_CONCERN", "CAPABILITY_AREAS")
 
 CAPABILITY_AREAS = [
     "Threat Detection", "Investigation", "Escalation", "Incident Response",

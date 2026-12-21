@@ -1,7 +1,8 @@
 """Adapter: Microsoft GUIDE (Kaggle 'microsoft-security-incident-prediction', CDLA-Permissive-2.0) -> SOCRIX submissions.
 
 GUIDE is real, anonymised SOC triage data (6.1k orgs). It has alerts, MITRE techniques and incident grades
-(TruePositive / BenignPositive / FalsePositive) but NO workflow steps, escalations or asset inventory, so it
+(TruePositive / BenignPositive / FalsePositive) but NO workflow steps, escalations or asset inventory, so the
+adapter writes alerts and a profile only, and the indicators that need the rest report "evidence not supplied". It
 exercises intake, dialect mapping and the technique/disposition indicators (NS-02, EG-03 partially), not the full catalogue.
 
 Download it on a machine with internet access:
@@ -45,10 +46,6 @@ def convert(csv: Path, out: Path, orgs: int = 16, min_alerts: int = 300) -> Path
             asset_id=g.get("DeviceId", pd.Series("unknown", index=g.index)).astype(str),
             disposition=g.IncidentGrade.map(GRADE).fillna(""), analyst=""))
         alerts.to_csv(d / "alerts.csv", index=False)
-        (d / "cases.json").write_text("[]")
-        for f, cols in (("workflow.csv", "case_id,ts,action,actor"), ("escalations.csv", "case_id,ts,to_tier"),
-                        ("assets.csv", "asset_id,entity_id,criticality,environment,asset_type")):
-            (d / f).write_text(cols + "\n")
         (d / "profile.json").write_text(json.dumps(dict(entity_id=ent, sector="GUIDE", size_band="Org", dialect="canonical",
                                                         source="Microsoft GUIDE (CDLA-Permissive-2.0)")))
     return out

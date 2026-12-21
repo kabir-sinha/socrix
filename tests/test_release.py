@@ -152,3 +152,70 @@ def test_no_tracked_file_says_proto_type():
     hits = [f for f in files if f and not f.startswith("data/reference/") and (ROOT / f).is_file()
             and word in (ROOT / f).read_bytes().decode("utf-8", "ignore").lower()]
     assert hits == []
+
+
+# ---- A06 one index name, plain claims ---------------------------------------------------------------------------
+def _tracked_text():
+    files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
+    for f in files:
+        if f and not f.startswith("data/reference/") and (ROOT / f).is_file():
+            yield f, (ROOT / f).read_bytes().decode("utf-8", "ignore")
+
+
+def test_retired_wording_is_gone():
+    retired = (r"assurance " + "index", r"not yet " + "covered", r"\bmv" + r"p[ -]?\d*\b", r"any vendor " + "format")
+    hits = [(f, w) for f, text in _tracked_text() for w in retired if re.search(w, text, flags=re.I)]
+    assert hits == []
+
+
+def test_index_is_described_once_as_a_prioritisation_measure():
+    readme, arch = (ROOT / "README.md").read_text(), (ROOT / "docs" / "ARCHITECTURE.md").read_text()
+    for name, text in (("README", readme), ("ARCHITECTURE", arch), ("app.js", APP_JS)):
+        assert text.count("prioritisation measure") == 1 and text.count("higher = more attention") == 1, name
+    assert APP_JS.count("${esc(SITE.indexNote)}") == 1
+
+
+def test_headline_matches_the_benchmark(built):
+    b = built["bench"]
+    line = (f"{b['detected']} of {b['planted']} planted weaknesses, {b['related']} related co-findings, "
+            f"none on the {len(b['clean_entities'])} clean entities")
+    assert b["false_positives"] == 0 and b["clean_entity_false_positives"] == 0
+    assert (ROOT / "README.md").read_text().count(line) == 2 and line in (ROOT / "docs" / "VALIDATION.md").read_text()
+
+
+def test_vendor_claim_matches_the_code():
+    from socrix import schema
+    assert set(schema.DIALECTS) == {"canonical", "vendorB"} and (ROOT / "socrix" / "adapters" / "guide.py").is_file()
+    assert "configurable vendor mappings (two formats plus a GUIDE adapter)" in (ROOT / "README.md").read_text()
+
+
+# ---- A07 what is synthetic, what is this period, how many rows ----------------------------------------------------
+def test_overview_marks_synthetic_data_beside_the_heading(built):
+    assert built["results"]["meta"]["synthetic"] is True
+    view = APP_JS[APP_JS.index("async function viewOverview("):APP_JS.index("/* ---------- entities ---------- */")]
+    assert 'm.synthetic ? \' <span class="chip txt synth">Synthetic data</span>\'' in view
+    assert "SITE.disclosure" not in view                                  # the full note stays in the footer, once
+
+
+def test_synthetic_mark_needs_every_profile():
+    import pandas as pd
+    from socrix.pipeline import is_synthetic
+    mark = "simsoc-synthetic"
+    assert is_synthetic(pd.DataFrame(dict(dataset=[mark, mark])))
+    for frame in (dict(dataset=[mark, None]), dict(dataset=[mark, "x"]), dict(entity_id=["A"]), dict(dataset=[])):
+        assert not is_synthetic(pd.DataFrame(frame))
+
+
+def test_benchmark_and_period_figures_are_separate():
+    view = APP_JS[APP_JS.index("async function viewOverview("):APP_JS.index("/* ---------- entities ---------- */")]
+    period, bench = view.index("`This period · "), view.index("`Benchmark (synthetic) · ")
+    assert period < view.index('"Entities assessed"') < bench < view.index('"Planted weaknesses detected"')
+
+
+def test_static_evidence_says_how_many_rows_it_shows(built, tmp_path):
+    from socrix.cli import export_static
+    html = export_static(tmp_path / "r.html").read_text()
+    data = json.loads(html.split("window.SOCRIX_DATA=", 1)[1].split(";</script>", 1)[0])
+    cut = [v for k, v in data.items() if k.endswith("/evidence") and v["total"] > len(v["rows"])]
+    assert cut and all(len(v["rows"]) == 25 for v in cut)
+    assert "`first ${fmtInt(ev.rows.length)} of ${fmtInt(ev.total)} rows`" in APP_JS

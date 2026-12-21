@@ -1,8 +1,8 @@
 """Canonical data model (OCSF-aligned in spirit) + per-CSE mapping dialects.
 
 The Supervisory Data Submission (one per CSE per period) contains these tables.
-Only `alerts` and `cases` are mandatory; others degrade gracefully (indicators return
-'insufficient evidence' instead of 0).
+Only `assets` is optional. Indicators that need a missing table return 'evidence not supplied', never 0;
+a missing required table is also a completeness finding (NS-08).
 """
 from __future__ import annotations
 
@@ -27,6 +27,15 @@ REQUIRED = {
     "escalations": ["case_id", "ts"],
     "assets": ["asset_id", "criticality"],
 }
+
+# Evidence each submission may carry: name -> file. "notes" is the note column of cases.json.
+FILES = {"alerts": "alerts.csv", "cases": "cases.json", "workflow": "workflow.csv",
+         "escalations": "escalations.csv", "assets": "assets.csv"}
+EVIDENCE_NAMES = {"alerts": "alerts", "cases": "case records", "workflow": "workflow records",
+                  "escalations": "escalation records", "assets": "asset list", "notes": "case notes"}
+# Evidence every submission must carry. A gap is a completeness finding (NS-08), kept apart from behaviour.
+# The asset list is optional: the brief asks for it "where available".
+REQUIRED_EVIDENCE = ("cases", "workflow", "escalations", "notes")
 
 # Mapping dialects: vendor field -> canonical field. A new CSE is onboarded by adding a dialect.
 DIALECTS = {

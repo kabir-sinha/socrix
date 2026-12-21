@@ -109,7 +109,7 @@ def test_mapping_paths_exist():
 # ---- D02 release documents ------------------------------------------------------------------------------------
 README = (ROOT / "README.md").read_text()
 PENDING = set()                                                          # every README link resolves
-PLACEHOLDERS = {"{{9}}", "{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{MEM48}}", "{{61}}"}   # filled in Batch 7
+PLACEHOLDERS = {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{MEM48}}", "{{61}}"}   # filled in Batch 7
 DOC_PLACEHOLDERS = {
     "docs/ARCHITECTURE.md": {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{MEM48}}"},
     "docs/VALIDATION.md": {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{T48_RUNS}}", "{{MEM16}}", "{{MEM48}}",
@@ -196,7 +196,7 @@ def test_how_to_evaluate_uses_facts():
     rows = [l.split("|")[1].strip() for l in sec.splitlines() if l.startswith("| ") and "---" not in l][1:]
     assert rows == ["Novelty", "Complexity", "Feasibility", "Explainability", "Scalability", "User experience"]
     d, i, sc = f["default_seed"], f["independent"], f["scale"]
-    for fact in (f"{d['detected']} of {d['planted']}", f"{d['false_positives']} false positives",
+    for fact in (f"{d['detected']} of {d['planted']}", f"{d['related_cofindings']} related co-findings",
                  f"{i['matched']} of {i['total']}", f"{sc['alerts']:,}", f"{sc['workflow_rows']:,}", f"({sc['entities']} entities)",
                  f"{f['catalogue']['indicators']} indicators"):
         assert fact in sec, fact

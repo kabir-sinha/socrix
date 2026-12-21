@@ -24,6 +24,8 @@ def test_guide_like_submission_end_to_end(built, tmp_path):
     for org in ("GDE-00001", "GDE-00006"):
         assert by[(org, "EG-05")]["n"] == 0                  # nothing recorded -> cannot judge remediation
         assert by[(org, "EG-01")]["n"] == 0
+        assert by[(org, "EG-05")]["not_supplied"] == ["cases", "workflow"]      # GUIDE has no such records
+        assert by[(org, "NS-01")]["not_supplied"] == ["assets"]
 
 
 def test_guide_rejects_wrong_header(tmp_path):

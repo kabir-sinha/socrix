@@ -7,8 +7,8 @@ UC = illustrative use cases, FR = functional requirements.
 
 ## Capability areas
 
-The statement names 8 capability areas. SOCRIX assesses 7; cyber resilience has no indicator yet and the dashboard
-shows it as "outside the current catalogue" instead of a score.
+The statement names 8 capability areas. SOCRIX assesses 7; cyber resilience is outside the current catalogue, and the
+dashboard says so instead of showing a score.
 
 | Capability area | Indicators |
 |---|---|
@@ -27,8 +27,8 @@ The statement lists 17 functional requirements in four groups.
 
 | Group | What the group asks for, in short | How SOCRIX meets it | Where |
 |---|---|---|---|
-| Ingestion (FR1–FR3) | Accept periodic SOC record submissions from many entities, in their own formats, and check them | Each file gets a SHA-256 receipt; vendor formats are mapped to one schema (FR2); every row is validated and failures go to a reject log with a reason; analysts are pseudonymised and notes redacted | `socrix/intake.py`, `socrix/schema.py`, `socrix/adapters/guide.py` |
-| Analytics (FR4–FR10) | Measure how well each SOC executes, find what is missing, compare SOCs fairly and rank what to look at | 12 indicators of execution gaps, negative space and workload; Wilson lower bounds, modified z against comparable peers and policy rules; power-mean index with rank ranges; controls view of the weakest-handled detectors (FR10) | `socrix/indicators.py`, `socrix/scoring.py`, `socrix/stats.py`, `socrix/prioritise.py`, `socrix/catalogue.yaml` |
+| Ingestion (FR1–FR3) | Accept periodic SOC record submissions from many entities, in their own formats, and check them | Each file gets a SHA-256 receipt; configurable vendor mappings, two formats plus a GUIDE adapter, lead to one schema (FR2); every row is validated and failures go to a reject log with a reason; analysts are pseudonymised and notes redacted | `socrix/intake.py`, `socrix/schema.py`, `socrix/adapters/guide.py` |
+| Analytics (FR4–FR10) | Measure how well each SOC executes, find what is missing, compare SOCs fairly and rank what to look at | 12 indicators of execution gaps, negative space and workload; Wilson lower bounds, modified z against comparable peers and policy rules; power-mean Supervisory Attention Index with rank ranges; controls view of the weakest-handled detectors (FR10) | `socrix/indicators.py`, `socrix/scoring.py`, `socrix/stats.py`, `socrix/prioritise.py`, `socrix/catalogue.yaml` |
 | Explainability (FR11–FR14) | Explain every result and trace it to its evidence | One plain sentence per finding from fixed templates; drill-down from the index to the alerts, cases and source rows; lineage to file and row; hash-chained audit log | `socrix/prioritise.py`, `socrix/api.py`, `socrix/audit.py` |
 | Reporting (FR15–FR17) | Give supervisors views, reports and next steps | Dashboard; review packs (targeted cases plus a random control sample); self-contained offline report; evidence snapshot with a SHA-256 manifest | `socrix/web/`, `socrix/cli.py` |
 
@@ -68,12 +68,13 @@ The statement rules out six things. SOCRIX stays outside each by design.
 |---|---|---|
 | Alert metadata | `alerts` (ID, times, severity, ATT&CK technique, detector, asset, analyst) | yes |
 | Case records | `cases` (case, linked alert, note, root cause) | yes |
-| Investigation workflow | `workflow` (case steps and actor) | no |
-| Escalations | `escalations` (case, time, tier) | no |
+| Investigation workflow | `workflow` (case steps and actor) | yes |
+| Escalations | `escalations` (case, time, tier) | yes |
 | Dispositions and closures | `alerts.disposition`, `alerts.closed_ts` | no (blank for open alerts) |
 | Asset inventory, where available | `assets` (asset, criticality, environment, type) | no |
 
-Optional tables degrade gracefully: an indicator without its data reports "insufficient evidence", never zero
+An indicator whose table was not submitted reports "evidence not supplied", never zero. A missing required table, or no case
+note at all, is also a completeness finding (NS-08); a missing asset list is not
 (`socrix/schema.py`).
 
 ## Operating environment

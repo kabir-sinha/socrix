@@ -52,13 +52,13 @@ def test_case_flags_only_findings(client, built):            # regression: non-f
 def test_lineage_has_receipt(client):
     ev = client.get("/api/entity/PWR-03/indicator/EG-01/evidence?limit=1").json()["rows"][0]["alert_id"]
     l = client.get(f"/api/lineage/{ev}").json()
-    assert len(l["receipts"]) == 5 and all(len(r["sha256"]) == 64 for r in l["receipts"])
+    assert len(l["receipts"]) == 6 and all(len(r["sha256"]) == 64 for r in l["receipts"])
     assert l["audit_chain"]["intact"]
 
 
 def test_meta_keeps_catalogue_version(client):               # regression: version string was overwritten
     m = client.get("/api/meta").json()
-    assert m["catalogue_version"] == "2026.09" and "EG-01" in m["indicators"]
+    assert m["catalogue_version"] == "2026.12" and "EG-01" in m["indicators"]
 
 
 def test_static_export_is_self_contained(built, tmp_path):

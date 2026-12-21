@@ -1,6 +1,7 @@
 """B3 Indicator engine: 12 indicators. Each indicator returns, per entity-period:
 k, n, value (Wilson lower bound for rates), display, evidence (row ids), extra.
-Indicators never return 0 for missing evidence: they return value=None with status 'insufficient evidence'.
+Indicators never return 0 for missing evidence: they return value=None. Too few records gives the status
+'insufficient evidence'; a table that was not supplied gives 'evidence not supplied' (the names are in `not_supplied`).
 """
 from __future__ import annotations
 import math
@@ -17,9 +18,12 @@ from .stats import wilson_lower
 HC = ("high", "critical")
 
 
+CATALOGUE_FILE = Path(__file__).parent / "catalogue.yaml"
+
+
 @lru_cache(maxsize=1)
 def catalogue() -> dict:
-    return yaml.safe_load((Path(__file__).parent / "catalogue.yaml").read_text())
+    return yaml.safe_load(CATALOGUE_FILE.read_text())
 
 
 def _res(k, n, value, display=None, evidence=None, **extra):
@@ -29,9 +33,64 @@ def _res(k, n, value, display=None, evidence=None, **extra):
     return meta
 
 
+def supplied_evidence(cases: pd.DataFrame, receipts: pd.DataFrame) -> dict[tuple, set[str]]:
+    """(entity, period) -> evidence that was submitted. A file counts as supplied when it has a receipt, even
+    if it holds no rows; notes count as supplied when at least one case carries a note."""
+    table = {f: t for t, f in S.FILES.items()}
+    out: dict[tuple, set[str]] = {}
+    for r in receipts.itertuples():
+        if r.file in table:
+            out.setdefault((r.entity_id, r.period), set()).add(table[r.file])
+    if "note" in cases and len(cases):
+        has_note = cases.note.astype("string").fillna("").str.strip().ne("")
+        for key in cases[has_note].groupby(["entity_id", "period"]).groups:
+            out.setdefault(key, set()).add("notes")
+    return out
+
+
+def required_gaps(have: set[str]) -> list[str]:
+    """Required evidence that is missing. Without case records there can be no notes, so only the cases are named."""
+    gaps = [x for x in S.REQUIRED_EVIDENCE if x not in have]
+    return [x for x in gaps if x != "notes"] if "cases" in gaps else gaps
+
+
+def gap_text(gaps: list[str]) -> str:
+    return "required evidence not supplied: " + ", ".join(S.EVIDENCE_NAMES[x] for x in gaps)
+
+
+def roster(data: dict[str, pd.DataFrame]) -> list[tuple[str, str]]:
+    """Every expected (entity, period): from an entity's first profile on, one per period in the store.
+    An entity that sends nothing usable, or stops sending, stays on the roster."""
+    prof = data["profiles"]
+    periods = sorted(set(prof.period))
+    first = prof.groupby("entity_id").period.min().to_dict()
+    return sorted((e, p) for e, start in first.items() for p in periods if p >= start)
+
+
+def _no_usable_submission(entity, period, rejected: pd.DataFrame, submitted: int, file_seen: bool, profile_seen: bool) -> list[dict]:
+    """Rows for an entity-period without one usable alert: nothing is judged except completeness (NS-08)."""
+    k = len(rejected)
+    if submitted:
+        why, ev = f"all {submitted} submitted alert rows were rejected", [f"row {r}" for r in rejected.source_row]
+    elif file_seen:
+        why = "alerts.csv holds no rows"; ev = [why]
+    elif profile_seen:
+        why = "alerts.csv was not submitted"; ev = [why]
+    else:
+        why = "nothing was submitted for this period"; ev = [why]
+    rows = [dict(entity_id=entity, period=period, indicator=iid, no_usable=why, **_res(0, 0, None))
+            for iid in catalogue() if iid != "NS-08"]
+    rows.append(dict(entity_id=entity, period=period, indicator="NS-08", no_usable=why,
+                     **_res(k, submitted, wilson_lower(k, submitted) if submitted else None, evidence=ev,
+                            reasons=rejected.reason.value_counts().to_dict())))
+    return rows
+
+
 def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
     """data: canonical tables (all entities, all periods). Returns list of indicator rows."""
     al, cs, wf, esc, assets, rej, rec = (data[k] for k in ("alerts", "cases", "workflow", "escalations", "assets", "rejects", "receipts"))
+    cat = catalogue()
+    supplied = supplied_evidence(cs, rec)
     wf_actions = wf.groupby("case_id").action.agg(set)
     esc_cases = set(esc.case_id)
     wf_cases = set(wf_actions.index)          # built once (was rebuilt per entity-period: O(E x N))
@@ -53,6 +112,14 @@ def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
     rows = []
     groups = list(al.groupby(["entity_id", "period"]))
     tactic_sets = {key: set(t for ts in g.tactics for t in ts) for key, g in groups}
+    judged = dict(groups)
+    seen_profiles = set(zip(data["profiles"].entity_id, data["profiles"].period))
+    for entity, period in roster(data):
+        if (entity, period) in judged:
+            continue
+        er = rc_by.get((entity, period), empty(rec)); er = er[er.file == "alerts.csv"]
+        ej = rj_by.get((entity, period), empty(rej)); ej = ej[ej.file == "alerts.csv"]
+        rows += _no_usable_submission(entity, period, ej, int(er.rows.sum()), len(er) > 0, (entity, period) in seen_profiles)
     for (entity, period), a in groups:
         c = cs_by.get((entity, period), empty(cs))
         ea = as_by.get((entity, period), empty(assets))
@@ -137,7 +204,15 @@ def compute_all(data: dict[str, pd.DataFrame]) -> list[dict]:
         out["WL-01"] = _res(0, len(cl), float(per.max()) if len(per) else None,
                             display=f"{per.max():.1f}" if len(per) else None,
                             evidence=cl[cl.analyst == top].alert_id if top else [], distribution=dist)
+        have = supplied.get((entity, period), set())
+        lacking = required_gaps(have)
+        if lacking:                               # completeness, not behaviour: raised under NS-08 only
+            r = out["NS-08"]
+            r.update(required_missing=lacking, evidence=[gap_text([x]) for x in lacking] + r["evidence"])
         for iid, r in out.items():
+            gaps = [x for x in cat[iid]["needs"] if x not in have]
+            if gaps:                              # not supplied: no value, so it is neither judged nor used as a peer
+                r = _res(0, 0, None, not_supplied=gaps)
             rows.append(dict(entity_id=entity, period=period, indicator=iid, **r))
     # NS-02 expected-but-absent tactics (needs peer information; peers = same sector, same period)
     sector = data["profiles"].drop_duplicates("entity_id").set_index("entity_id").sector.to_dict()

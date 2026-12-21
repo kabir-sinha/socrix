@@ -11,7 +11,7 @@ import math
 import numpy as np
 import pandas as pd
 from . import config as C
-from .indicators import catalogue
+from .indicators import catalogue, gap_text
 from .stats import modified_z, concern_from_modz, power_mean, binomial_se, binomial_sf
 
 
@@ -39,6 +39,8 @@ def silent_baseline(ind: pd.DataFrame, row, profiles: dict) -> tuple[float | Non
     Empirical rather than Poisson because real alert counts per asset are over-dispersed."""
     ns01 = ind[ind.indicator == "NS-01"] if "ns01" not in ind.attrs else ind.attrs["ns01"]
     base = ns01[(ns01.entity_id != row.entity_id) & (ns01.n > 0)]
+    if base.empty:                                 # a single entity: nothing to build a rate from
+        return None, ""
     same = base[base.entity_id.map(lambda e: profiles.get(e, (None,))[0] == profiles[row.entity_id][0])]
     grp, label = (same, "same-sector peers") if same.entity_id.nunique() >= C.MIN_PEERS else (base, "all peers")
     if grp.empty:
@@ -79,8 +81,24 @@ def score(ind_rows: list[dict], profiles_df: pd.DataFrame) -> pd.DataFrame:
         enough = row.value is not None and not (isinstance(row.value, float) and math.isnan(row.value)) and row.n >= meta["min_n"]
         rec = dict(row._asdict()); rec.pop("Index", None)
         rec.update(name=meta["name"], area=meta["area"], gap=meta["gap"], brief=meta["brief"], track_def=meta["track"])
+        why_none = getattr(row, "no_usable", None)
+        if isinstance(why_none, str):                  # no usable alert row: only completeness is a finding
+            if row.indicator == "NS-08":
+                rec.update(status="assessed", modz=None, median=None, mad=None, peer_concern=0.0,
+                           policy_concern=C.NO_SUBMISSION_CONCERN, concern=C.NO_SUBMISSION_CONCERN, track="policy",
+                           baseline=None, policy_reason=f"no usable submission, {why_none}")
+            else:
+                rec.update(status="no usable submission", modz=None, median=None, mad=None, peer_concern=None,
+                           policy_concern=None, concern=None, track=None, baseline=None, policy_reason="")
+            out.append(rec); continue
+        lacking = getattr(row, "required_missing", None)
+        lacking = gap_text(lacking) if isinstance(lacking, list) else ""
+        if not enough and lacking:                     # too few alert rows for a rate, but the gap itself is certain
+            rec.update(status="assessed", modz=None, median=None, mad=None, peer_concern=0.0, policy_concern=C.FINDING_THRESHOLD,
+                       concern=C.FINDING_THRESHOLD, track="policy", baseline=None, policy_reason=lacking)
+            out.append(rec); continue
         if not enough:
-            rec.update(status="insufficient evidence", modz=None, median=None, mad=None, peer_concern=None,
+            rec.update(status="evidence not supplied" if isinstance(getattr(row, "not_supplied", None), list) else "insufficient evidence", modz=None, median=None, mad=None, peer_concern=None,
                        policy_concern=None, concern=None, track=None, baseline=None, policy_reason="")
             out.append(rec); continue
         peers, baseline = _peer_group(ind, row, profiles, by_ip, by_ie)
@@ -92,6 +110,13 @@ def score(ind_rows: list[dict], profiles_df: pd.DataFrame) -> pd.DataFrame:
         peer_c = concern_from_modz(m) if peers else float("nan")
         sp, slabel = silent_baseline(ind, row, profiles) if row.indicator == "NS-01" else (None, "")
         pol_c, why = _policy(row, sp, slabel) if "policy" in meta["track"] else (0.0, "")
+        if lacking:                                    # at the finding threshold, never lowering a higher concern
+            pol_c, why = max(pol_c, C.FINDING_THRESHOLD), "; ".join(x for x in (why, lacking) if x)
+        if math.isnan(peer_c) and pol_c <= 0:
+            # nothing to compare with and no policy rule fired: unknown, never "no concern"
+            rec.update(status="no comparable peers", modz=None, median=None, mad=None, peer_concern=None,
+                       policy_concern=None, concern=None, track=None, baseline=None, policy_reason="")
+            out.append(rec); continue
         peer_c = 0.0 if math.isnan(peer_c) else peer_c
         conc = max(peer_c, pol_c)
         ratio = (row.value / med) if (med is not None and med == med and med != 0) else None
@@ -111,9 +136,11 @@ def entity_scores(sc: pd.DataFrame, weights: dict[str, float] | None = None, p: 
             areas[area] = power_mean(vals, p=p) if vals else None
         assessed = [a for a in C.CAPABILITY_AREAS if areas[a] is not None]
         w = [(weights or {}).get(a, 1.0) for a in assessed]
-        sai = power_mean([areas[a] for a in assessed], w, p=p) if assessed else None
+        usable = not (g.status == "no usable submission").any()
+        sai = power_mean([areas[a] for a in assessed], w, p=p) if assessed and usable else None    # no index without usable alerts
         findings = g[(g.concern >= C.FINDING_THRESHOLD)].sort_values("concern", ascending=False)
         rows.append(dict(entity_id=entity, period=period, sai=sai, coverage=len(assessed), areas=areas,
+                         submission="usable" if usable else "no usable submission",
                          findings=findings.indicator.tolist(), n_findings=len(findings),
                          insufficient=g[g.status == "insufficient evidence"].indicator.tolist()))
     return pd.DataFrame(rows)
@@ -124,7 +151,7 @@ def rank_stability(es: pd.DataFrame, draws: int = C.UNCERTAINTY_DRAWS, seed: int
     Returns per entity-period: P(rank1), P(top3), rank range across exponents."""
     rng = np.random.default_rng(seed)
     out = []
-    for period, g in es.groupby("period"):
+    for period, g in es[es.sai.notna()].groupby("period"):      # an entity without an index has no rank
         ents = g.entity_id.tolist()
         area_mat = np.array([[ (a[x] if a[x] is not None else np.nan) for x in C.CAPABILITY_AREAS] for a in g.areas])
         top1 = dict.fromkeys(ents, 0); top3 = dict.fromkeys(ents, 0)
@@ -150,4 +177,4 @@ def rank_stability(es: pd.DataFrame, draws: int = C.UNCERTAINTY_DRAWS, seed: int
         for e in ents:
             out.append(dict(entity_id=e, period=period, p_rank1=top1[e] / draws, p_top3=top3[e] / draws,
                             rank_min=min(ranks[e]), rank_max=max(ranks[e])))
-    return pd.DataFrame(out)
+    return pd.DataFrame(out, columns=["entity_id", "period", "p_rank1", "p_top3", "rank_min", "rank_max"])

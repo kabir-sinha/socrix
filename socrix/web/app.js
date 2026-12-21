@@ -5,7 +5,7 @@
 /* ---------- identity: the single source for all identity text ---------- */
 const SITE = {
   product: "SOCRIX",
-  longName: "Supervisory Attention Index",
+  indexNote: "Supervisory Attention Index (SAI, 0–100; higher = more attention): a prioritisation measure that says where to look first.",
   tagline: "Supervisory analytics for SOC assurance across critical sectors",
   team: "Team AIRIX",
   teamId: "153754",
@@ -128,7 +128,9 @@ function replaceQuery(base, params) {         // keep filter state in the URL wi
 const segmented = (name, label, options, value) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${esc(name)}">${options.map(([v, t]) =>
   `<button type="button" data-v="${esc(v)}" aria-pressed="${v === value}">${esc(t)}</button>`).join("")}</div>`;
 const info = (id, text) => `<span class="info"><button type="button" aria-label="More information" aria-describedby="${id}">i</button><span role="tooltip" id="${id}">${esc(text)}</span></span>`;
-const concernChip = (c, label) => `<span class="chip txt ${hcls(c)}">${label ? esc(label) + " " : ""}${c == null ? "insufficient" : fmtConcern(c)}</span>`;
+const STATUS_WORD = { "insufficient evidence": "insufficient", "evidence not supplied": "not supplied", "no comparable peers": "no peers", "no usable submission": "no submission" };   // short form for chips
+const concernChip = (c, label, status) => `<span class="chip txt ${hcls(c)}">${label ? esc(label) + " " : ""}${c == null ? esc(STATUS_WORD[status] || "not assessed") : fmtConcern(c)}</span>`;
+const rankRange = (e) => (e.rank_min == null ? "–" : `${e.rank_min}–${e.rank_max}`);
 const empty = (text) => `<p class="empty">${esc(text)}</p>`;
 const coveredAreas = () => new Set(Object.values(CAT || {}).map((v) => v.area));
 let tipN = 0;
@@ -156,7 +158,7 @@ function renderShell() {
 function renderFooter() {
   const m = META;
   $("foot").innerHTML = `<div class="wrap"><div class="cols">
-    <div><h2 id="f1">About</h2><p>${esc(SITE.product)} (${esc(SITE.longName)}). ${esc(SITE.tagline)}.
+    <div><h2 id="f1">About</h2><p>${esc(SITE.product)}. ${esc(SITE.tagline)}.
       ${esc(SITE.builtFor)}: “${esc(SITE.psTitle)}”. ${esc(SITE.affiliation)}</p></div>
     <div><h2 id="f2">Team</h2><ul><li>${esc(SITE.team)}</li>${SITE.teamId ? `<li>Team ID ${esc(SITE.teamId)}</li>` : ""}
       <li>${esc(SITE.institution)}</li><li>${esc(SITE.event)}</li></ul></div>
@@ -165,12 +167,14 @@ function renderFooter() {
       <li>Engine ${esc(m ? m.engine : "–")} · catalogue ${esc(m ? m.catalogue_version : "–")}</li>
       <li>Data as of ${esc(m && m.stamp && m.stamp.as_of ? fmtDate(m.stamp.as_of) : m ? fmtPeriod(m.latest) : "–")}</li>
       ${m && m.stamp ? `<li>Inputs SHA-256 <span class="id" title="${esc(m.stamp.inputs_sha256)}">${esc(m.stamp.inputs_sha256.slice(0, 12))}…</span> (${fmtInt(m.stamp.input_files)} files)</li>` : ""}</ul></div></div>
-    <p class="bottom">© 2026 ${esc(SITE.team)} · ${esc(SITE.disclosure)} · <a href="#/privacy">Privacy</a></p></div>`;
+    <p class="bottom">© 2026 ${esc(SITE.team)} ${synthetic() ? ` · ${esc(SITE.disclosure)}` : ""} · <a href="#/privacy">Privacy</a></p></div>`;
 }
 function setNav(key) {
   document.querySelectorAll("#nav a").forEach((a) => (a.dataset.nav === key ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }
 const crumbsHtml = (parts) => `<nav class="crumbs" aria-label="Breadcrumb">${parts.map(([t, h]) => (h ? `<a href="${h}">${esc(t)}</a>` : `<span>${esc(t)}</span>`)).join('<span aria-hidden="true">›</span>')}</nav>`;
+const synthetic = () => !META || META.synthetic !== false;       // the synthetic-data wording is left out for real submissions
+const statGroups = (groups) => `<div class="bgroups">${groups.map(([t, stats]) => `<section class="bgroup" aria-label="${esc(t)}"><p class="label">${esc(t)}</p>${bstats(stats)}</section>`).join("")}</div>`;
 const bstats = (stats) => `<dl class="bstats">${stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
 /* one call per view: band (breadcrumb, title, description, hero/stats), page title, print header/footer, body */
 function render(o, body) {
@@ -178,13 +182,13 @@ function render(o, body) {
   setNav(o.nav);
   $("band").innerHTML = `${crumbsHtml(o.crumbs)}<h1>${o.titleHtml || esc(o.title)}</h1>${o.sub ? `<p class="sub2">${esc(o.sub)}</p>` : ""}
     ${o.desc ? `<p class="desc">${esc(o.desc)}</p>` : ""}
-    ${o.hero ? `<div class="hero"><div class="fig"><span class="big">${o.hero[0]}</span><span class="label">${esc(o.hero[1])}</span></div>${bstats(o.stats || [])}</div>` : o.stats ? bstats(o.stats) : ""}
+    ${o.hero ? `<div class="hero"><div class="fig"><span class="big">${o.hero[0]}</span><span class="label">${esc(o.hero[1])}</span></div>${o.groups ? statGroups(o.groups) : bstats(o.stats || [])}</div>` : o.stats ? bstats(o.stats) : ""}
     ${o.actions ? `<div class="bandactions">${o.actions}</div>` : ""}`;
   const asOf = META ? fmtPeriod(META.latest) : "–";
-  $app.innerHTML = `<div class="print-only print-head"><p class="label">${esc(SITE.product)} · ${esc(SITE.longName)} · ${esc(SITE.psId)}</p><h1>${o.titleHtml || esc(o.title)}</h1>
-      ${o.sub ? `<p>${esc(o.sub)}</p>` : ""}${o.stats ? `<p>${o.stats.map(([k, v]) => `${esc(k)}: ${v}`).join(" · ")}</p>` : ""}</div>
+  $app.innerHTML = `<div class="print-only print-head"><p class="label">${esc(SITE.product)} · ${esc(SITE.psId)}</p><h1>${o.titleHtml || esc(o.title)}</h1>
+      ${o.sub ? `<p>${esc(o.sub)}</p>` : ""}${(o.groups || []).map(([t, s]) => `<p>${esc(t)}: ${s.map(([k, v]) => `${esc(k)} ${v}`).join(" · ")}</p>`).join("")}${o.stats ? `<p>${o.stats.map(([k, v]) => `${esc(k)}: ${v}`).join(" · ")}</p>` : ""}</div>
     ${body}
-    <div class="print-only print-foot">${esc(SITE.product)} · ${esc(teamWithId())} · ${esc(SITE.psId)} · Data as of ${esc(asOf)} · Printed from ${esc(location.hash || "#/")}<br>${esc(SITE.disclosure)} ${esc(SITE.affiliation)}</div>`;
+    <div class="print-only print-foot">${esc(SITE.product)} · ${esc(teamWithId())} · ${esc(SITE.psId)} · Data as of ${esc(asOf)} · Printed from ${esc(location.hash || "#/")}<br>${synthetic() ? `${esc(SITE.disclosure)} ` : ""}${esc(SITE.affiliation)}</div>`;
   bindAll();
   announce(`${o.page} loaded`);
 }
@@ -366,17 +370,21 @@ async function viewOverview(q) {
   const withF = ents.filter((e) => e.findings.length).length;
   const st = { sector: q.get("sector") || "all", sort: q.get("sort") || "sai" };
   const sectors = [...new Set(ents.map((e) => e.sector))];
-  const queue = ents.filter((e) => e.findings.length).slice(0, 5);
+  const missing = ents.filter((e) => e.submission && e.submission !== "usable");
+  const group = ents.filter((e) => e.review_group).sort((a, b) => a.entity_id.localeCompare(b.entity_id));
+  const queue = ents.filter((e) => e.findings.length && e.sai != null).slice(0, 5);
   const bySector = sectors.map((s) => { const g = ents.filter((e) => e.sector === s); const top = g[0];
     return { s, n: g.length, withF: g.filter((e) => e.findings.length).length, f: g.reduce((a, e) => a + e.findings.length, 0), top }; });
   render({
     page: "Overview", nav: "overview", crumbs: [["Assurance"], ["Overview"]],
     title: "National SOC assurance overview",
-    desc: `Where should supervisors look first? ${ents.length} critical-sector entities, assessed from their submitted SOC records for ${fmtPeriod(m.latest)}.`,
+    titleHtml: `National SOC assurance overview${m.synthetic ? ' <span class="chip txt synth">Synthetic data</span>' : ""}`,
+    desc: `Where should supervisors look first? ${ents.length} critical-sector entities, compared on their submitted SOC records for ${fmtPeriod(m.latest)}.`,
     hero: [fmtInt(findings), `Findings (concern ≥ ${m.finding_threshold})`],
-    stats: [["Entities assessed", fmtInt(ents.length)], ["Entities with findings", fmtInt(withF)],
-      ["Planted weaknesses detected", bench ? `<a href="#/validation">${fmtInt(bench.detected)}/${fmtInt(bench.planted)}</a>` : "–"],
-      ["Audit chain", au ? `<span class="status ${au.intact ? "ok" : "bad"}">${au.intact ? "Intact" : "Broken"}</span>` : "–"]],
+    groups: [[`This period · ${fmtPeriod(m.latest)}`, [["Entities assessed", missing.length ? `${fmtInt(ents.length - missing.length)} of ${fmtInt(ents.length)}` : fmtInt(ents.length)], ["Entities with findings", fmtInt(withF)],
+      ["Audit chain", au ? `<span class="status ${au.intact ? "ok" : "bad"}">${au.intact ? "Intact" : "Broken"}</span>` : "–"]]],
+      ...(bench ? [[`Benchmark (synthetic) · ${bench.periods.length} periods`, [["Planted weaknesses detected", `<a href="#/validation">${fmtInt(bench.detected)}/${fmtInt(bench.planted)}</a>`],
+        ["Related co-findings", fmtInt(bench.related)], [`Findings on the ${bench.clean_entities.length} clean entities`, fmtInt(bench.clean_entity_false_positives)]]]] : [])],
   }, `
     <ul class="caps" aria-label="Capabilities">
       <li>${icon("explain")}<span><b>Explainable</b> — every finding in one sentence</span></li>
@@ -385,12 +393,18 @@ async function viewOverview(q) {
       <li>${icon("offline")}<span><b>Runs fully offline</b></span></li></ul>
     <div class="grid g2 section">
       <section class="card" aria-labelledby="pq"><div class="cardhead"><h2 id="pq">Priority review queue</h2><a href="#/entities?f=1">All entities with findings</a></div>
-        <p class="note">Highest Supervisory Attention Index first (higher means more attention). Open an entity for its findings and review pack.</p>
+        <p class="note">${esc(SITE.indexNote)} Open an entity for its findings and review pack.</p>
+        ${missing.length ? `<div class="notice"><h3>Missing submissions (${missing.length})</h3><ul class="plain">${missing.map((e) => `<li><a class="id" href="#/e/${enc(e.entity_id)}">${esc(e.entity_id)}</a> <span class="note">${esc(e.sector)} · ${esc(e.missing_reason || "no usable submission")}</span></li>`).join("")}</ul></div>`
+          : `<p class="note"><b>Missing submissions:</b> none; every expected entity sent usable records.</p>`}
+        <h3 class="section">Review group</h3>
+        <p class="note">Entities with at least a ${fmtInt(100 * m.review_group_p)}% chance of a top-3 place under weighting uncertainty. Listed by name: the order inside the group is not decisive.</p>
+        ${group.length ? `<ul class="rgroup">${group.map((e) => `<li><a href="#/e/${enc(e.entity_id)}"><b class="id">${esc(e.entity_id)}</b><span class="sub">P(top 3) ${fmtPct(e.p_top3)}</span></a></li>`).join("")}</ul>` : empty("No entity reaches this level.")}
+        <h3 class="section">Exact rank</h3>
         <div class="scroll"><table class="queue"><caption class="sr-only">Priority review queue</caption><thead><tr><th scope="col" class="num">#</th><th scope="col">Entity</th><th scope="col">Findings</th><th scope="col" class="num">SAI</th></tr></thead><tbody>
         ${queue.map((e, k) => `<tr class="click" data-href="#/e/${enc(e.entity_id)}"><td class="num note">${k + 1}</td>
           <td><span class="id"><b>${esc(e.entity_id)}</b></span><span class="sub">${esc(e.sector)} · ${esc(e.size_band)}</span></td>
           <td class="what">${e.findings.map((f) => `${esc(indName(f))} (<span class="id">${esc(f)}</span>)`).join("; ")}</td>
-          <td class="num"><b>${fmtIdx(e.sai)}</b><span class="sub">rank ${e.rank_min}–${e.rank_max}</span></td></tr>`).join("")}</tbody></table></div>
+          <td class="num"><b>${fmtIdx(e.sai)}</b><span class="sub">rank ${rankRange(e)}</span></td></tr>`).join("")}</tbody></table></div>
       </section>
       <section class="card" aria-labelledby="ss"><h2 id="ss">By sector</h2>
         <div class="scroll"><table class="sector"><caption class="sr-only">Findings by sector</caption><thead><tr><th scope="col">Sector</th><th scope="col" class="num">Entities</th><th scope="col" class="num">With findings</th><th scope="col" class="num">Findings</th><th scope="col" class="hide-sm">Highest SAI</th></tr></thead><tbody>
@@ -417,9 +431,9 @@ async function viewOverview(q) {
     else if (st.sort === "findings") rows = rows.slice().sort((a, b) => b.findings.length - a.findings.length || (b.sai || 0) - (a.sai || 0));
     $("heat").innerHTML = `<table class="heat"><caption class="sr-only">Concern by capability area for each entity</caption><thead><tr><th scope="col">Entity</th><th scope="col" class="num">SAI · rank</th>${AREAS.map((a) => `<th scope="col" title="${esc(a)}"><abbr title="${esc(a)}">${esc(a.split(" ")[0])}</abbr></th>`).join("")}<th scope="col" class="l">Findings</th><th scope="col" class="num">Coverage</th></tr></thead><tbody>
       ${rows.map((e) => `<tr class="click" data-href="#/e/${enc(e.entity_id)}">
-        <td><span class="id"><b>${esc(e.entity_id)}</b></span><span class="sub">${esc(e.sector)} · ${esc(e.size_band)}</span></td>
-        <td class="num"><b>${fmtIdx(e.sai)}</b><span class="sub">rank ${e.rank_min}–${e.rank_max}</span></td>
-        ${AREAS.map((a) => { const c = e.areas[a]; return `<td class="cell ${hcls(c)}" title="${esc(a)}: ${c == null ? (coveredAreas().has(a) ? "not assessed (insufficient evidence)" : "outside the current catalogue") : "concern " + fmtIdx(c)}">${c == null ? '<span class="sr-only">not assessed</span>' : fmtConcern(c)}</td>`; }).join("")}
+        <td><span class="id"><b>${esc(e.entity_id)}</b></span><span class="sub">${esc(e.sector)} · ${esc(e.size_band)}${e.submission && e.submission !== "usable" ? " · no usable submission" : ""}</span></td>
+        <td class="num"><b>${fmtIdx(e.sai)}</b><span class="sub">rank ${rankRange(e)}</span></td>
+        ${AREAS.map((a) => { const c = e.areas[a]; return `<td class="cell ${hcls(c)}" title="${esc(a)}: ${c == null ? (coveredAreas().has(a) ? "not assessed this period" : "outside the current catalogue") : "concern " + fmtIdx(c)}">${c == null ? '<span class="sr-only">not assessed</span>' : fmtConcern(c)}</td>`; }).join("")}
         <td class="l">${findingChips(e.findings)}</td><td class="num">${e.coverage}/8</td></tr>`).join("")}</tbody></table>`;
     bindAll();
   };
@@ -447,7 +461,7 @@ async function viewEntities(q) {
     { key: "entity_id", label: "Entity", cell: (e) => `<span class="id"><b>${esc(e.entity_id)}</b></span>` },
     { key: "sector", label: "Sector · size", cell: (e) => `${esc(e.sector)} <span class="note">· ${esc(e.size_band)}</span>` },
     { key: "sai", label: "SAI", num: true, cell: (e) => `<b>${fmtIdx(e.sai)}</b>` },
-    { key: "rank", label: "Rank range", num: true, val: (e) => e.rank_min, cell: (e) => `${e.rank_min}–${e.rank_max}` },
+    { key: "rank", label: "Rank range", num: true, val: (e) => e.rank_min, cell: rankRange },
     { key: "findings", label: "Findings", val: (e) => e.findings.length, cell: (e) => `<span class="tnum" style="display:inline-block;min-width:20px">${e.findings.length}</span> ${e.findings.length ? findingChips(e.findings) : ""}` },
     { key: "coverage", label: "Coverage", num: true, cell: (e) => `${e.coverage}/8` },
   ];
@@ -497,20 +511,23 @@ async function viewEntity(e) {
   const inds = Object.values(x.indicators);
   const fnd = inds.filter((i) => i.status === "assessed" && i.concern >= 50).sort((a, b) => b.concern - a.concern);
   const near = inds.filter((i) => i.status === "assessed" && i.concern >= 35 && i.concern < 50).sort((a, b) => b.concern - a.concern);
-  const areaRows = AREAS.map((a) => { const c = x.areas[a]; return `<div class="arow"><span>${esc(a)}</span><span class="v">${c == null ? tipWord("n/a", coveredAreas().has(a) ? "Insufficient evidence this period" : "Outside the current catalogue") : fmtConcern(c)}</span>
+  const unsupplied = inds.filter((i) => i.status === "evidence not supplied");
+  const areaRows = AREAS.map((a) => { const c = x.areas[a]; return `<div class="arow"><span>${esc(a)}</span><span class="v">${c == null ? tipWord("n/a", coveredAreas().has(a) ? "No assessed indicator this period" : "Outside the current catalogue") : fmtConcern(c)}</span>
     <div class="track${c == null && !coveredAreas().has(a) ? " na" : ""}" role="img" aria-label="${esc(a)}: ${c == null ? (coveredAreas().has(a) ? "not assessed" : "outside the current catalogue") : "concern " + fmtConcern(c) + " of 100"}"><i style="width:${c == null ? 0 : Math.max(2, c)}%;background:${heat(c)}"></i></div></div>`; }).join("");
-  const stats = [["SAI (0–100)", fmtIdx(x.sai)], ["Findings", fmtInt(x.findings.length)], ["Rank range", `${x.rank_min}–${x.rank_max}`], ["P(top 3)", fmtPct(x.p_top3)], ["Coverage", `${x.coverage}/8 areas`]];
+  const stats = [["SAI (0–100)", fmtIdx(x.sai)], ["Findings", fmtInt(x.findings.length)], ["Rank range", rankRange(x)], ["P(top 3)", fmtPct(x.p_top3)], ["Coverage", `${x.coverage}/8 areas`]];
   render({
     page: e, nav: "entities", crumbs: [["Entities", "#/entities"], [e]],
     titleHtml: `<span class="id">${esc(e)}</span>`, title: e, sub: `${x.sector} · ${x.size_band}`, stats,
     actions: `<button class="btn" type="button" id="printBtn">${icon("print")}Print / Save as PDF</button><a class="btn" href="#/review-packs/${enc(e)}">Open review pack</a>`,
   }, `
+    ${x.submission && x.submission !== "usable" ? `<div class="notice gap"><h2>No usable submission</h2><p>No alert row could be used for ${esc(fmtPeriod(META && META.latest))}, so no index or rank is given. The completeness finding below says why.</p></div>` : ""}
     <div class="grid g3">
       <section class="card" aria-labelledby="fh"><h2 id="fh">Findings — what went wrong, in plain words</h2>
         ${fnd.length ? `<div class="fcards">${fnd.map((i) => `<article class="fcard"><div class="h"><span class="chip">${esc(i.indicator)}</span><h3>${esc(i.name)}</h3>${concernChip(i.concern, "Concern")}</div>
           <p>${esc(i.explanation)}</p>
           <div class="foot2"><a href="#/e/${enc(e)}/i/${enc(i.indicator)}">Peers · History · ${fmtInt(i.evidence_count)} evidence rows →</a><span class="note">${esc(cap(i.track))} track · brief ref ${esc(i.brief)}</span></div></article>`).join("")}</div>`
           : empty("No indicator crossed the finding threshold for this period.")}
+        ${unsupplied.length ? `<h3 class="section">Not judged: evidence not supplied</h3><ul class="near">${unsupplied.map((i) => `<li><a href="#/e/${enc(e)}/i/${enc(i.indicator)}"><span class="id">${esc(i.indicator)}</span> ${esc(i.name)}</a></li>`).join("")}</ul>` : ""}
         ${near.length ? `<h3 class="section">Near threshold — worth a look, not a finding</h3>
           <p class="note">Concern 35–49: unusual, but within what chance or normal variation can explain. Shown so nothing is hidden.</p>
           <ul class="near">${near.map((i) => `<li><a href="#/e/${enc(e)}/i/${enc(i.indicator)}"><span class="id">${esc(i.indicator)}</span> ${esc(i.name)}</a>${concernChip(i.concern)}</li>`).join("")}</ul>` : ""}
@@ -520,7 +537,7 @@ async function viewEntity(e) {
       </section>
     </div>
     <section class="card section pbreak" aria-labelledby="ih"><h2 id="ih">All indicators</h2><div class="scroll" id="itable"></div>
-      <p class="note section">“Insufficient” means too few records to judge; it is never scored as zero. Rates use the Wilson 95% lower bound, so small samples are treated conservatively.</p></section>
+      <p class="note section">“Insufficient” means too few records to judge, “not supplied” means the submission lacks the evidence this indicator needs, and “no peers” means nothing comparable to judge against. None of them is scored as zero. Rates use the Wilson 95% lower bound, so small samples are treated conservatively.</p></section>
     <div class="grid g2 section pbreak" id="d45"><div class="sk" style="height:480px"></div><div class="sk" style="height:480px"></div></div>`);
   $("printBtn").addEventListener("click", () => window.print());
   mountTable($("itable"), [
@@ -529,7 +546,7 @@ async function viewEntity(e) {
     { key: "n", label: "Count", num: true, cell: (i) => (i.status === "assessed" ? esc(countText(i)) : `<span class="chip warn txt">n=${fmtInt(i.n)}</span>`) },
     { key: "value", label: "Value", num: true, cell: (i) => (i.status === "assessed" ? esc(i.display || fmtVal(i.indicator, i.value)) : "–") },
     { key: "median", label: "Peer median", num: true, cell: (i) => (i.status === "assessed" ? esc(fmtVal(i.indicator, i.median)) : "–") },
-    { key: "concern", label: "Concern", num: true, val: (i) => (i.status === "assessed" ? i.concern : null), cell: (i) => concernChip(i.status === "assessed" ? i.concern : null) },
+    { key: "concern", label: "Concern", num: true, val: (i) => (i.status === "assessed" ? i.concern : null), cell: (i) => concernChip(i.status === "assessed" ? i.concern : null, "", i.status) },
     { key: "track", label: "Track", cell: (i) => esc(cap(i.track || "")) },
   ], () => inds, { sort: "indicator", dir: "asc" }, { href: (i) => `#/e/${enc(e)}/i/${enc(i.indicator)}`, caption: `Indicators for ${e}` });
   const [pack, ctl] = await Promise.all([get(`/api/entity/${enc(e)}/review-pack`), get(`/api/entity/${enc(e)}/controls`)]);
@@ -548,7 +565,7 @@ async function viewIndicator(e, iid, offset = 0) {
     page: `${iid} · ${e}`, nav: "entities", crumbs: [["Entities", "#/entities"], [e, `#/e/${enc(e)}`], [iid]],
     titleHtml: esc(m.name), title: m.name, sub: `${iid} · ${m.area} · ${cap(m.gap.replace("_", " "))} gap · brief ref ${m.brief}`,
     stats: [["Count", esc(countText(i))], ["Value", esc(assessed ? i.display || fmtVal(iid, i.value) : "–")], ["Peer median", esc(fmtVal(iid, i.median))],
-      ["Modified z", fmtIdx(i.modz)], ["Concern", assessed ? fmtIdx(i.concern) : "Insufficient evidence"]],
+      ["Modified z", fmtIdx(i.modz)], ["Concern", assessed ? fmtIdx(i.concern) : esc(cap(i.status))]],
   }, `
     <div class="grid g3">
       <section class="card" aria-labelledby="xh"><h2 id="xh">Explanation</h2><blockquote>${esc(i.explanation || "Too few records to judge this indicator for this period.")}</blockquote>
@@ -577,15 +594,16 @@ async function viewIndicator(e, iid, offset = 0) {
   let ev;
   try { ev = await get(path); } catch (err) { $("ev").innerHTML = `<h2 id="evh">Evidence</h2>${empty(err.offline ? "Can’t reach the SOCRIX API. Start it with socrix serve." : err.message)}`; return; }
   if (!$("ev")) return;
+  const cut = STATIC && ev.total > ev.rows.length ? `first ${fmtInt(ev.rows.length)} of ${fmtInt(ev.total)} rows` : "";
   const alertRows = ev.rows.length && ev.rows[0].alert_id;
   const body = !ev.rows.length ? empty("No evidence rows: this indicator was not triggered for this period.") : alertRows
-    ? `<div class="scroll tall"><table class="wide"><caption class="sr-only">Evidence rows for ${esc(iid)}</caption><thead><tr><th scope="col">Alert</th><th scope="col">Severity</th><th scope="col">Technique</th><th scope="col">Asset</th><th scope="col">Disposition</th><th scope="col" class="num">Minutes to close</th><th scope="col">Case note</th></tr></thead><tbody>
+    ? `<div class="scroll tall"><table class="wide"><caption class="sr-only">Evidence rows for ${esc(iid)}${cut ? `, ${cut}` : ""}</caption><thead><tr><th scope="col">Alert</th><th scope="col">Severity</th><th scope="col">Technique</th><th scope="col">Asset</th><th scope="col">Disposition</th><th scope="col" class="num">Minutes to close</th><th scope="col">Case note</th></tr></thead><tbody>
       ${ev.rows.map((r) => `<tr class="click" data-href="#/case/${enc(r.alert_id)}"><td class="id">${esc(r.alert_id)}</td><td>${esc(cap(r.severity))}</td><td class="id">${esc(r.technique_id)}</td><td class="id">${esc(r.asset_id)}</td><td>${esc(r.disposition)}</td><td class="num">${fmtIdx(r.minutes_to_close)}</td><td class="note">${esc((r.note || "").slice(0, 90))}</td></tr>`).join("")}
       </tbody></table></div>`
     : `<div>${ev.rows.map((r) => `<span class="chip">${esc(r.item)}</span>`).join("")}</div>`;
-  const pager = STATIC ? (ev.total > ev.rows.length ? `<p class="note section">This static report shows the first ${fmtInt(ev.rows.length)} of ${fmtInt(ev.total)} rows; the server shows all of them.</p>` : "")
+  const pager = STATIC ? (cut ? `<p class="note section">The local dashboard (<code>socrix serve</code>) shows every row.</p>` : "")
     : `<div class="toolbar section pager">${offset > 0 ? `<a class="btn" href="#/e/${enc(e)}/i/${enc(iid)}/${Math.max(0, offset - 50)}" aria-label="Previous 50 evidence rows">← Previous</a>` : ""}${offset + 50 < ev.total ? `<a class="btn" href="#/e/${enc(e)}/i/${enc(iid)}/${offset + 50}" aria-label="Next 50 evidence rows">Next →</a>` : ""}</div>`;
-  $("ev").innerHTML = `<h2 id="evh">Evidence — ${fmtInt(ev.total)} rows behind this number${ev.total ? ` <span class="note">(showing ${fmtInt(offset + 1)}–${fmtInt(offset + ev.rows.length)})</span>` : ""}</h2>${body}${pager}`;
+  $("ev").innerHTML = cut ? `<h2 id="evh">Evidence — ${cut}</h2>${body}${pager}` : `<h2 id="evh">Evidence — ${fmtInt(ev.total)} rows behind this number${ev.total ? ` <span class="note">(showing ${fmtInt(offset + 1)}–${fmtInt(offset + ev.rows.length)})</span>` : ""}</h2>${body}${pager}`;
   bindAll();
 }
 
@@ -675,7 +693,7 @@ async function viewAudit() {
         <p class="note" id="aidHelp">Shows the case timeline, the submission, file and row it came from, and the SHA-256 receipt of that file.${STATIC ? " The static report includes only alerts that appear in review packs or finding evidence." : ""}</p></section>
     </div>
     <section class="card section" aria-labelledby="lph"><h2 id="lph">How a number is traced</h2>
-      <ol class="steps"><li><b>Submission received</b> — each file gets a SHA-256 receipt and a row count.</li><li><b>Validated</b> — bad rows go to the reject log with a reason; nothing is silently dropped.</li>
+      <ol class="steps"><li><b>Submission received</b> — each file, the entity profile included, gets a SHA-256 receipt and a row count.</li><li><b>Validated</b> — bad rows go to the reject log with a reason; nothing is silently dropped.</li>
         <li><b>Stored</b> — every row keeps its submission ID, source file and row number.</li><li><b>Scored</b> — each indicator keeps the exact rows behind it as evidence.</li>
         <li><b>Explained</b> — findings link to evidence rows, and each row links to this lineage.</li></ol></section>
     <div class="grid g2 section">
@@ -718,7 +736,7 @@ async function viewValidation() {
       ${b.missed_list.length ? `<p class="note section">Missed: ${b.missed_list.map((k) => esc(k.join("/"))).join(", ")}</p>` : ""}
       ${b.related_list.length ? `<details class="section"><summary>Related co-findings (${b.related_list.length})</summary><div>${b.related_list.map((k) => esc(k.join(" / "))).join(", ")}</div></details>` : ""}</section>
       <section class="card" aria-labelledby="dlh"><h2 id="dlh">Detection sensitivity</h2>
-        <p class="note">Detection as planted signals are weakened to 15–75% strength — zero false alarms at every level. 3 test datasets per strength; cells show planted weaknesses detected.</p>
+        <p class="note">Detection as planted signals are weakened to 15–75% strength — zero false alarms at every level. 3 test datasets per strength; cells show planted weaknesses detected. A8 is planted in full at every strength, and A7 in whole assets (1, 1, 2, 2 of 40).</p>
         <div class="scroll"><table class="dose"><caption class="sr-only">Detection by plant strength</caption><thead><tr><th scope="col">Archetype</th><th scope="col" class="num">15%</th><th scope="col" class="num">25%</th><th scope="col" class="num">50%</th><th scope="col" class="num">75%</th></tr></thead><tbody>
         ${DOSE.map(([a, ...v]) => `<tr><td>${esc(a)}</td>${v.map(doseCell).join("")}</tr>`).join("")}</tbody></table></div>
         <p class="src section">${esc(trustSrc(F))}</p></section>
@@ -741,13 +759,14 @@ async function viewMethod() {
       ${sec("Rates", "rate = Wilson95_lower(k, n)", "Proportions use the lower end of the 95% Wilson interval, so a small sample never looks worse than the evidence supports.")}
       ${sec("Peer comparison", "M = 0.6745 · (x − median) / MAD", "Each entity is compared with same-sector, same-size peers, leaving itself out. The MAD is floored at the binomial sampling error.")}
       ${sec("Concern", "concern = max(100 · clip(M, 0, 7) / 7, policy)", "M = 3.5, the NIST outlier line, maps to concern 50, the finding threshold. Policy rules can raise concern, never lower it.")}
-      ${sec("Aggregation", `area = (Σ wᵢ · cᵢ^p)^(1/p),  p = ${esc(m.power_mean_p)}`, "Indicators roll up into capability areas, and areas into the SAI, with a power mean, so one serious weakness is not diluted by clean areas.")}
+      ${sec("Aggregation", `area = (Σ wᵢ · cᵢ^p)^(1/p),  p = ${esc(m.power_mean_p)}`, "Indicators roll up into capability areas, and areas into the Supervisory Attention Index (SAI), with a power mean, so one serious weakness is not diluted by clean areas.")}
       ${sec("Uncertainty", `${fmtInt(m.uncertainty_draws)} × Dirichlet(1) weights × p ∈ {1, 2, 3, 6}`, "Re-ranking under many plausible weightings gives each entity a rank range and a probability of being in the top 3.")}
       ${sec("Explanations", "template(k, n, value, median, M, baseline)", "Each finding sentence is filled from a fixed template with the numbers above, so it always matches the table.")}
     </div>
     <section class="card section"><h2>Reference</h2><dl class="kv">
       <dt>ATT&amp;CK reference</dt><dd>Enterprise v${esc(m.attack)} (offline, STIX-derived; tactics incl. TA0005 Stealth, TA0112 Defense Impairment)</dd>
-      <dt>Missing data</dt><dd>Too few records gives “insufficient evidence”, never a score of zero</dd>
+      ${m.stamp && m.stamp.config_sha256 ? [["Settings", "config"], ["Catalogue", "catalogue"], ["ATT&amp;CK file", "attack"]].map(([t, k]) => `<dt>${t} SHA-256</dt><dd class="id" title="${esc(m.stamp[k + "_sha256"])}">${esc(m.stamp[k + "_sha256"].slice(0, 12))}…</dd>`).join("") : ""}
+      <dt>Missing data</dt><dd>Too few records gives “insufficient evidence”, a table that was not submitted gives “evidence not supplied”; neither is a score of zero</dd>
       <dt>Indicator definitions</dt><dd><a href="#/indicators">Indicator catalogue</a> (${fmtInt(Object.keys(m.indicators).length)} indicators)</dd></dl></section>`);
 }
 async function viewAbout() {
@@ -775,7 +794,7 @@ async function viewAbout() {
       <section class="card" aria-labelledby="hh"><h2 id="hh">Why these results can be trusted</h2>${trustList([T[0], T[1], T[4], T[5]], F)}
         <p class="note"><a href="#/validation">Full validation</a></p></section>
       <section class="card" aria-labelledby="teh"><h2 id="teh">Team</h2><dl class="kv">
-        <dt>Team</dt><dd>${esc(SITE.team)}</dd>${SITE.teamId ? `<dt>Team ID</dt><dd class="tnum">${esc(SITE.teamId)}</dd>` : ""}<dt>Institution</dt><dd>${esc(SITE.institution)}</dd><dt>Product</dt><dd>${esc(SITE.product)} — ${esc(SITE.longName)}</dd></dl></section>
+        <dt>Team</dt><dd>${esc(SITE.team)}</dd>${SITE.teamId ? `<dt>Team ID</dt><dd class="tnum">${esc(SITE.teamId)}</dd>` : ""}<dt>Institution</dt><dd>${esc(SITE.institution)}</dd><dt>Product</dt><dd>${esc(SITE.product)}</dd></dl></section>
     </div>`);
 }
 

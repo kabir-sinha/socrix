@@ -16,6 +16,8 @@ The grading unit is the finding, keyed as (entity, period, indicator):
 | Default seed 26157 | 34/34 (100%) | 0 | 0 |
 | Seeds 1–10 (`scripts/seed_sweep.py`) | 336/340 (98.8%) | 0 | 0 |
 
+Default seed: 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities.
+
 The 4 misses on the other seeds, each checked by hand:
 - Seed 7, PWR-03 EG-03 (2026-06): 1 of 9 critical TPs not escalated. That is too weak to call.
 - Seed 7, PWR-03 EG-03 (2026-08): n = 4, below the minimum n of 5, so the engine abstained correctly.
@@ -62,6 +64,11 @@ Each fix is locked in by a regression test in `tests/`.
 | 31 | A table with no file in any submission crashed the integrity check | The empty table had no lineage columns | Empty tables get their lineage columns | `test_colliding_ids_from_two_entities_stay_separate` |
 | 32 | EG-04 crashed when no note contained a word | TF-IDF had an empty vocabulary | EG-04 runs only when some note has a word | `test_extra_case_for_an_alert_is_rejected_and_scoring_runs` |
 | 33 | Same alert ID from two CSEs merged their cases | IDs were global | IDs scoped by entity at intake; any remaining clash rejected | `test_colliding_ids_from_two_entities_stay_separate` |
+| 34 | An indicator with nothing to compare against scored concern 0; a store with one entity crashed | Missing baseline read as 0; empty peer frame | Status "no comparable peers", no concern, unless a policy rule fires | `test_no_peers_gives_no_concern`, `test_a_single_entity_can_be_scored` |
+| 35 | A submission without `escalations.csv` or `workflow.csv` was judged as non-escalation or missing workflow | Absent file and absent record looked the same | Status "evidence not supplied"; such rows never enter a peer baseline; missing required evidence is a completeness finding (NS-08) | `test_missing_evidence_is_never_scored_as_behaviour`, `test_required_evidence_gap_is_a_completeness_finding` |
+| 36 | An entity without one usable alert row disappeared from the results | Entities were listed from loaded alerts | Roster built from profiles; completeness finding (NS-08) and "Missing submissions" list | `test_entity_without_usable_alerts_stays_on_the_roster` |
+| 37 | An interrupted ingest left no evidence store | The old store was deleted first | Store built and checked in a temporary file, then swapped in | `test_interrupted_ingest_keeps_the_previous_store`, `test_killed_ingest_keeps_the_previous_store` |
+| 38 | A changed `profile.json` left no trace in the data stamp | Only the five data files had receipts | Receipt for the profile; stamp also covers settings, catalogue and reference | `test_a_profile_change_changes_the_stamp` |
 
 ## 5. Verification
 
@@ -89,6 +96,27 @@ Every planted weakness was scaled to a fraction of its default strength (`SOCRIX
 | A11 data quality | 0/9 | 0/9 | 9/9 | 9/9 |
 | A12 workload | 0/9 | 4/9 | 9/9 | 9/9 |
 | **False positives (all runs)** | **0** | **0** | **0** | **0** |
+
+**Effective intensity.** The dose is a multiplier, so what it plants differs by archetype. Amounts come on top of the normal background (for example, about 3% of high/critical alerts are closed without investigation everywhere).
+
+| Archetype | Planted amount | 0.15 | 0.25 | 0.50 | 0.75 | 1.00 |
+|---|---|---|---|---|---|---|
+| A1 | % of high/critical alerts | 6 | 10 | 20 | 30 | 40 |
+| A2 | % of high/critical alerts | 15 | 25 | 50 | 75 | 100 |
+| A3 | % of critical true positives | 9 | 15 | 30 | 45 | 60 |
+| A4 | % of case notes | 7.5 | 12.5 | 25 | 37.5 | 50 |
+| A5 | extra recurring pairs | 4 | 6 | 12 | 19 | 25 |
+| A6 | % of FP/BP closures | 8.25 | 13.75 | 27.5 | 41.25 | 55 |
+| A7 | silent assets of 40 | 1 | 1 | 2 | 2 | 3 |
+| A8 | tactics removed | 2 | 2 | 2 | 2 | 2 |
+| A9 | % of cases | 4.5 | 7.5 | 15 | 22.5 | 30 |
+| A10 | % fewer alerts | 8.25 | 13.75 | 27.5 | 41.25 | 55 |
+| A11 | % of alert rows | 1.5 | 2.5 | 5 | 7.5 | 10 |
+| A12 | % of alerts to one analyst | 6.75 | 11.25 | 22.5 | 33.75 | 45 |
+
+- **A8 does not scale:** both tactics are removed at every dose, so its 9/9 is the full-strength result repeated, not evidence of sensitivity to a partial gap.
+- **A7 is rounded to whole assets:** 0.15 and 0.25 plant the same single silent asset, 0.50 and 0.75 the same two; the default plants three.
+- **A5 is rounded to whole pairs.**
 
 How to read the known limits:
 - **A7:** fewer than 3 silent assets out of 40 is statistically plausible by chance, so it is not flagged; ≥ 3 is flagged.

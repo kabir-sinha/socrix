@@ -19,7 +19,7 @@ Demonstration dataset (SimSOC, synthetic). Not data from any real organisation. 
 
 | Measure | Value | Source |
 |---|---|---|
-| Planted weaknesses found, default seed | 34 of 34, 0 false positives ({{9}} related co-findings, defined in VALIDATION) | `docs/VALIDATION.md` §2 |
+| Planted weaknesses found, default seed | 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities | `docs/VALIDATION.md` §2 |
 | Recall across 10 further seeds | 336 of 340 (98.8%), 0 false positives | `docs/VALIDATION.md` §2 |
 | Independent re-implementation | 576 of 576 indicator rows identical | `scripts/independent/compare.py` |
 | Scale | {{ALERTS_16}} alerts and {{WORKFLOW_16}} workflow rows scored in {{T16}} s; three times that volume in {{T48}} s, peak memory {{MEM48}} GB | `docs/VALIDATION.md` §5.4 |
@@ -32,7 +32,8 @@ Demonstration dataset (SimSOC, synthetic). Not data from any real organisation. 
 - **Ingests** submissions through configurable vendor mappings (two formats plus a GUIDE adapter), with a SHA-256 receipt, validation and a reject log for every file.
 - **Measures** 12 indicators of execution gaps, negative space and workload, each against comparable peers and policy.
 - **Explains** every finding in one sentence, down to the alerts, cases and rows behind it.
-- **Prioritises** audits with review packs: targeted cases plus a random control sample.
+- **Prioritises** with the Supervisory Attention Index (SAI, 0–100; higher = more attention). It is a prioritisation measure: it says where to look first, not how good a SOC is.
+- **Selects** audit cases in review packs: targeted cases plus a random control sample.
 - **Records** every ingest, score run and export in a tamper-evident, hash-chained audit log.
 - **Exports** a self-contained offline report and an evidence snapshot (Parquet with a SHA-256 manifest).
 
@@ -56,8 +57,8 @@ Python · pandas · DuckDB · scikit-learn · FastAPI · plain JavaScript with n
 | Criterion | Where to see it |
 |---|---|
 | Novelty | Negative-space indicators flag what a SOC never shows (silent critical assets, missing ATT&CK tactics, cases with no workflow), not only what it does badly: `socrix/catalogue.yaml`, dashboard **Indicators** |
-| Complexity | 12 indicators on peer and policy tracks, a power-mean index with rank ranges under weighting uncertainty: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3 |
-| Feasibility | Runs offline on one laptop; 34 of 34 planted weaknesses found with 0 false positives: `socrix verify` |
+| Complexity | 12 indicators on peer and policy tracks, a power-mean Supervisory Attention Index with rank ranges under weighting uncertainty: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3 |
+| Feasibility | Runs offline on one laptop; 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities: `socrix verify` |
 | Explainability | One sentence per finding, drill-down to the source row, 576 of 576 indicator rows matched by an independent re-implementation: dashboard **Entities** → finding → evidence; `scripts/independent/` |
 | Scalability | 127,452 alerts and 525,287 workflow rows (48 entities) scored in {{T48}} s: [docs/VALIDATION.md](docs/VALIDATION.md) §5.4 |
 | User experience | Dashboard with drill-down, keyboard navigation, light and dark themes, aiming to meet WCAG 2.2 AA: the live demonstration above |
@@ -70,7 +71,7 @@ Python · pandas · DuckDB · scikit-learn · FastAPI · plain JavaScript with n
 | Wilson 95% lower bound for every rate | A SOC with 3 cases cannot look worse than one with 3,000 from sample size alone. |
 | Modified z-score against same-sector, same-size peers (leave-one-out, MAD floor) | The NIST outlier line (3.5) is robust to the peer group's own outliers; the floor keeps sampling noise below the finding line. |
 | Power mean (p = 3) to combine indicators | One serious weakness is not averaged away by good scores elsewhere (OECD/JRC composite-indicator guidance). |
-| Missing is not zero; each weakness counted once | Too little data shows as "insufficient evidence"; missing workflow records count once, as negative space. |
+| Missing is not zero; each weakness counted once | Too little data shows as "insufficient evidence" and a table that was not submitted as "evidence not supplied", with a completeness finding if it is required; missing workflow records count once, as negative space. |
 | Evidence store with lineage, hash-chained audit log, keyed pseudonyms | Every number links back to its file and row, tampering is detectable with `socrix verify`, and analyst identities are stable within a CSE and unlinkable across CSEs. |
 | Blind validation plus an independent re-implementation | Detection code never reads the ground truth; a second implementation written from the specification alone matches every row. |
 

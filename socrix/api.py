@@ -150,7 +150,7 @@ def meta():
 @app.get("/api/overview")
 def overview():
     r = results()
-    ents = [{k: v for k, v in e.items() if k in ("entity_id", "sector", "size_band", "sai", "coverage", "areas", "findings",
+    ents = [{k: v for k, v in e.items() if k in ("entity_id", "sector", "size_band", "submission", "missing_reason", "review_group", "sai", "coverage", "areas", "findings",
                                                   "p_rank1", "p_top3", "rank_min", "rank_max", "trend")}
             for e in r["entities"].values()]
     ents.sort(key=lambda x: -(x["sai"] or 0))

@@ -45,6 +45,20 @@ def safe_unlink(path: Path) -> None:
     Path(path).unlink(missing_ok=True)
 
 
+def check_replace(path: Path) -> None:
+    """Refuse to overwrite an existing file outside SOCRIX_HOME."""
+    if Path(path).exists() and not inside_home(path):
+        raise PathRefused("Refusing to replace a file outside SOCRIX_HOME.")
+
+
+def atomic_replace(tmp: Path, path: Path) -> None:
+    """Flush a finished file to disk, then rename it over the target in one step."""
+    check_replace(path)
+    with open(tmp, "rb+") as f:
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 def safe_rmtree(path: Path) -> None:
     """Delete a folder only if it lies inside SOCRIX_HOME."""
     import shutil

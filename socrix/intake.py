@@ -5,7 +5,7 @@ For every submission file: SHA-256 receipt -> dialect mapping -> validation -> r
 -> load with lineage columns.
 """
 from __future__ import annotations
-import hashlib, hmac, json, re
+import hashlib, hmac, json, os, re, tempfile, time
 from datetime import datetime, timezone
 from pathlib import Path
 import duckdb
@@ -13,7 +13,7 @@ import pandas as pd
 from . import config as C
 from . import schema as S
 from .audit import audit
-from .files import safe_unlink
+from .files import atomic_replace, check_replace
 
 
 def sha256(path: Path) -> str:
@@ -148,11 +148,55 @@ def _check_key(sub_dir: Path) -> None:
                                 "Submissions not marked synthetic need SOCRIX_PSEUDONYM_KEY set to a private key.")
 
 
+STALE_SECONDS = 24 * 3600
+
+
+def _staging_file(db_path: Path) -> Path:
+    """A new file name next to the store. Leftovers of runs that were killed over a day ago are removed."""
+    pattern = dict(prefix=f".{db_path.name}.", suffix=".building")
+    for old in db_path.parent.glob(f"{pattern['prefix']}*{pattern['suffix']}*"):
+        if time.time() - old.stat().st_mtime > STALE_SECONDS:
+            old.unlink(missing_ok=True)
+    fd, name = tempfile.mkstemp(dir=db_path.parent, **pattern)
+    os.close(fd)
+    Path(name).unlink()                               # DuckDB creates the file itself
+    return Path(name)
+
+
+def _check_store(con) -> None:
+    """Every submitted row is either loaded or in the reject log, table by table. Anything else stops the ingest."""
+    for table, fname in S.FILES.items():
+        submitted = con.execute("SELECT coalesce(sum(rows), 0) FROM receipts WHERE file = ?", [fname]).fetchone()[0]
+        loaded = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+        rejected = con.execute("SELECT count(*) FROM rejects WHERE file = ?", [fname]).fetchone()[0]
+        if submitted != loaded + rejected:
+            raise IntakeRefused("store_check_failed", f"{fname}: submitted rows do not equal loaded plus rejected rows.")
+
+
 def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
+    """Build the store in a temporary file, check it, then replace the old store in one step. If anything
+    fails or is interrupted before that, the previous store stays as it was."""
     _check_key(sub_dir)
-    if db_path.exists():
-        safe_unlink(db_path)
-    con = duckdb.connect(str(db_path)); con.execute("SET TimeZone='UTC'")
+    check_replace(db_path)
+    staging = _staging_file(db_path)
+    con = duckdb.connect(str(staging))
+    try:
+        con.execute("SET TimeZone='UTC'")
+        summary = _load(con, sub_dir)
+        _check_store(con)
+        con.close()
+        Path(f"{db_path}.wal").unlink(missing_ok=True)    # the old store's write-ahead log must not meet the new file
+        atomic_replace(staging, db_path)
+    finally:
+        con.close()
+        for left in (staging, Path(f"{staging}.wal")):
+            left.unlink(missing_ok=True)
+    audit("ingest", summary)
+    return summary
+
+
+def _load(con, sub_dir: Path) -> dict:
+    """Read, validate and write every submission into the open store. Returns the row counts."""
     frames = {t: [] for t in S.CANONICAL}
     receipts, rejects, profiles = [], [], []
     for period_dir in sorted(p for p in sub_dir.iterdir() if p.is_dir()):
@@ -162,17 +206,17 @@ def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
             entity = profile["entity_id"]
             submission_id = f"{entity}:{period}"
             profiles.append(dict(profile, period=period))
+            received = lambda fname, rows: dict(submission_id=submission_id, entity_id=entity, period=period, file=fname,
+                                                sha256=sha256(ent_dir / fname), rows=rows,
+                                                received_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+            receipts.append(received("profile.json", 1))       # sector and size pick the peers, so the profile is a scoring input
             names = _names(ent_dir, profile.get("dialect", "canonical"))
-            files = {"alerts": "alerts.csv", "cases": "cases.json", "workflow": "workflow.csv",
-                     "escalations": "escalations.csv", "assets": "assets.csv"}
-            for table, fname in files.items():
+            for table, fname in S.FILES.items():
                 path = ent_dir / fname
                 if not path.exists():
                     continue
                 df = _read(path)
-                receipts.append(dict(submission_id=submission_id, entity_id=entity, period=period, file=fname,
-                                     sha256=sha256(path), rows=len(df),
-                                     received_at=datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                receipts.append(received(fname, len(df)))
                 if table == "alerts":
                     df = _map_alerts(df, profile.get("dialect", "canonical"))
                 df["source_row"] = range(1, len(df) + 1)
@@ -230,7 +274,4 @@ def ingest(sub_dir: Path = C.SUBMISSIONS, db_path: Path = C.DB_PATH) -> dict:
                         'orphan_{key}' FROM {child} c WHERE NOT EXISTS
                         (SELECT 1 FROM {parent} p WHERE p.{pkey} = c.{key})""")
         con.execute(f"DELETE FROM {child} c WHERE NOT EXISTS (SELECT 1 FROM {parent} p WHERE p.{pkey} = c.{key})")
-    summary = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in list(S.CANONICAL) + ["receipts", "rejects"]}
-    con.close()
-    audit("ingest", summary)
-    return summary
+    return {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in list(S.CANONICAL) + ["receipts", "rejects"]}

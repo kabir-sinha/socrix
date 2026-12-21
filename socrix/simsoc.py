@@ -43,6 +43,19 @@ CLEAN = ["PWR-01", "PWR-04", "PWR-07", "BFS-01", "BFS-03"]
 # Plant strength multiplier for detection-limit studies (1.0 = default demo data, byte-identical).
 DOSE = float(__import__("os").environ.get("SOCRIX_DOSE", "1.0"))
 
+
+def effective_intensity(dose: float) -> dict[str, tuple[str, float]]:
+    """What a dose plants, per archetype: (unit, amount). Descriptive only, never called by the generator;
+    tests compare it with generated data. Whole objects are rounded (A5, A7) and A8 does not scale."""
+    share = lambda full: round(100 * full * dose, 2)
+    return {"A1": ("% of high/critical alerts", share(0.40)), "A2": ("% of high/critical alerts", share(1.0)),
+            "A3": ("% of critical true positives", share(0.60)), "A4": ("% of case notes", share(0.50)),
+            "A5": ("extra recurring pairs", round(25 * dose)), "A6": ("% of FP/BP closures", share(0.55)),
+            "A7": ("silent assets of 40", max(1, round(3 * dose))), "A8": ("tactics removed", 2),
+            "A9": ("% of cases", share(0.30)), "A10": ("% fewer alerts", share(0.55)),
+            "A11": ("% of alert rows", share(0.10)), "A12": ("% of alerts to one analyst", share(0.45))}
+
+
 NOTE_TEMPLATES = [
     "Reviewed process tree on {asset}; parent {h1} spawned {h2}; hash not on allow-list; isolated host and raised ticket.",
     "Checked sign-in events for {user} on {asset}; source {h1} matched corporate VPN pool; user confirmed activity; benign.",

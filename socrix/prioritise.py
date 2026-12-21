@@ -3,8 +3,12 @@ No LLM, no external model: explanation text comes from fixed templates (brief §
 from __future__ import annotations
 import math, random
 import pandas as pd
-from . import config as C
-from .indicators import catalogue
+from . import config as C, schema as S
+from .indicators import catalogue, gap_text
+
+
+def cap_first(s: str) -> str:
+    return s[0].upper() + s[1:]
 
 
 def fmt_value(r) -> str:
@@ -33,7 +37,15 @@ def explain(r) -> str:
     """One finding -> one plain-English sentence with numbers, baseline, track and evidence count."""
     meta = catalogue()[r.indicator]
     display = r.display if isinstance(r.display, str) else fmt_value(r)
+    if r.status == "no usable submission":
+        return f"{meta['name']}: not judged, because there is no usable submission for this period."
+    if isinstance(getattr(r, "no_usable", None), str):
+        return f"No usable submission for this period: {r.no_usable}. Completeness rule. Concern {r.concern:.0f}/100."
     base = meta["template"].format(k=r.k, n=r.n, display=display)
+    if r.status == "evidence not supplied":
+        return f"{meta['name']}: not judged, because the submission has no {' or '.join(S.EVIDENCE_NAMES[x] for x in r.not_supplied)}."
+    if r.status == "no comparable peers":
+        return f"{meta['name']}: no comparable peers for this period and no policy rule applies, so no concern is given."
     if r.status != "assessed":
         return f"{meta['name']}: insufficient evidence (n={r.n} < {meta['min_n']})."
     parts = [base[0].upper() + base[1:] + "."]
@@ -43,7 +55,9 @@ def explain(r) -> str:
         parts.append(f"Value {fmt_value(r)} vs peer median {fmt_median(r)}")
     if r.modz is not None and not math.isnan(r.modz):
         parts[-1] += f" (modified z {r.modz:.1f}; {r.baseline})."
-    if r.track == "policy" and r.policy_reason:
+    if isinstance(getattr(r, "required_missing", None), list):
+        parts.insert(0, f"{cap_first(gap_text(r.required_missing))}. This is about the submission, not about how the SOC works.")
+    elif r.track == "policy" and r.policy_reason:
         parts.append(f"Policy rule: {r.policy_reason}.")
     if r.indicator == "NS-02" and isinstance(r.missing, list) and r.missing:
         parts.append("Missing: " + ", ".join(r.missing) + ".")

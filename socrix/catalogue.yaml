@@ -1,5 +1,6 @@
-# SOCRIX indicator catalogue: 12 indicators (catalogue version 2026.09)
+# SOCRIX indicator catalogue: 12 indicators (catalogue version 2026.12)
 # direction: higher_is_worse (true/false). track: peer | peer+policy | policy
+# needs: evidence the indicator is computed from; if any was not supplied, the status is "evidence not supplied"
 # brief: reference to SIH26157 brief sections (EG = §3A examples, NS = §3B examples, UC = illustrative use cases)
 EG-01:
   rate: true
@@ -10,6 +11,7 @@ EG-01:
   higher_is_worse: true
   mad_floor: 0.005
   min_n: 20
+  needs: [alerts, cases, workflow]
   track: peer
   brief: "EG(i), UC(i)"
   sample_cases: true
@@ -22,6 +24,7 @@ EG-02:
   higher_is_worse: false
   mad_floor: 0.05
   min_n: 20
+  needs: [alerts, cases, workflow]
   track: peer
   brief: "EG(ii), UC(i)"
   sample_cases: true
@@ -35,6 +38,7 @@ EG-03:
   higher_is_worse: true
   mad_floor: 0.01
   min_n: 5
+  needs: [alerts, cases, workflow, escalations]
   track: peer+policy
   brief: "EG(iii), UC(iii)"
   sample_cases: true
@@ -48,6 +52,7 @@ EG-04:
   higher_is_worse: true
   mad_floor: 0.005
   min_n: 30
+  needs: [alerts, cases, notes]
   track: peer
   brief: "EG(iv), UC(vii)"
   sample_cases: true
@@ -61,6 +66,7 @@ EG-05:
   higher_is_worse: true
   mad_floor: 0.02
   min_n: 5
+  needs: [alerts, cases, workflow]
   track: peer
   brief: "UC(ii)"
   sample_cases: true
@@ -74,6 +80,7 @@ EG-07:
   higher_is_worse: true
   mad_floor: 0.005
   min_n: 20
+  needs: [alerts, cases, workflow]
   track: peer
   brief: "EG(i)"
   sample_cases: true
@@ -87,6 +94,7 @@ NS-01:
   higher_is_worse: true
   mad_floor: 0.01
   min_n: 5
+  needs: [alerts, assets]
   track: peer+policy
   brief: "NS(i), UC(iv)"
   sample_cases: false
@@ -99,6 +107,7 @@ NS-02:
   higher_is_worse: true
   mad_floor: 0.5
   min_n: 3
+  needs: [alerts]
   track: peer+policy
   brief: "NS(ii), NS(vi), UC(vi)"
   sample_cases: false
@@ -112,6 +121,7 @@ NS-03:
   higher_is_worse: true
   mad_floor: 0.005
   min_n: 20
+  needs: [alerts, cases, workflow]
   track: peer
   brief: "NS(iii)"
   sample_cases: true
@@ -124,6 +134,7 @@ NS-05:
   higher_is_worse: false
   mad_floor: 0.5
   min_n: 5
+  needs: [alerts, assets]
   track: peer
   brief: "NS(iv), UC(ix)"
   sample_cases: false
@@ -137,6 +148,7 @@ NS-08:
   higher_is_worse: true
   mad_floor: 0.005
   min_n: 20
+  needs: [alerts]
   track: peer+policy
   brief: "NS(vi)"
   sample_cases: false
@@ -149,6 +161,7 @@ WL-01:
   higher_is_worse: true
   mad_floor: 0.5
   min_n: 20
+  needs: [alerts]
   track: peer
   brief: "UC(ix)"
   sample_cases: true

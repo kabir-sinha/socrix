@@ -9,5 +9,5 @@
   "scale": {"entities": 48, "alerts": 127452, "workflow_rows": 525287, "score_seconds": 9.0, "peak_memory_gb": 1.01},
   "catalogue": {"indicators": 12, "areas_covered": 7, "areas": 8},
   "attack": {"version": "20.1", "tactics": 15},
-  "tests": 341
+  "tests": 391
 }

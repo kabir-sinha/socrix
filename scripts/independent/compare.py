@@ -10,13 +10,15 @@ b = duckdb.connect(D + "socrix.duckdb", read_only=True).execute(
 m = a.merge(b, on=["entity_id", "period", "indicator"], suffixes=("_i", "_e"), how="outer", indicator=True)
 bad = {"missing_rows": int((m._merge != "both").sum())}
 for c in ["k", "n", "value", "median", "modz", "peer_concern", "policy_concern", "concern"]:
-    x, y = m[c + "_i"], m[c + "_e"]
+    x, y = pd.to_numeric(m[c + "_i"]), pd.to_numeric(m[c + "_e"])       # a column may be empty throughout
     bad[c] = int((~(((x - y).abs() <= 1e-6 + 1e-6 * y.abs()) | (x.isna() & y.isna()))).sum())
+bad["status"] = int((m.status_i != m.status_e).sum())
 res = json.load(open(D + "results.json"))
 ents = pd.read_csv(D + "independent_entities.csv")
 latest = res["meta"]["latest"]
 bad["entities"] = sum(1 for r in ents[ents.period == latest].itertuples()
-                      if abs(res["entities"][r.entity_id]["sai"] - r.sai) > 1e-6
+                      if (res["entities"][r.entity_id]["sai"] is None) != pd.isna(r.sai)
+                      or (not pd.isna(r.sai) and abs(res["entities"][r.entity_id]["sai"] - r.sai) > 1e-6)
                       or sorted(res["entities"][r.entity_id]["findings"]) != (sorted(str(r.findings).split(";")) if isinstance(r.findings, str) else []))
 print(f"{len(m)} rows compared; mismatches: {bad}")
 sys.exit(1 if any(bad.values()) else 0)
