@@ -364,7 +364,7 @@ table.queue td:nth-child(2), table.queue td:last-child { white-space: nowrap; }
 .steps { margin: 0; padding-left: 24px; }
 .steps li { margin: 0 0 8px; }
 .method h2 { margin-bottom: 8px; }
-.method .formula { display: block; background: var(--tint); border-radius: 4px; padding: 8px 12px; margin: 0 0 8px; overflow-x: auto; white-space: nowrap; }
+.method .formula { display: block; background: var(--tint); border-radius: 4px; padding: 8px 12px; margin: 0 0 8px; overflow-wrap: anywhere; }
 
 /* loading / empty / error */
 .sk { background: linear-gradient(90deg, var(--tint), var(--border), var(--tint)); background-size: 200% 100%; border-radius: var(--radius); animation: sk 1.2s linear infinite; }

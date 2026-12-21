@@ -27,7 +27,8 @@ function trustItems(F) {
   return [
     ["Independent re-implementation", `${fmtInt(F.independent.matched)} of ${fmtInt(F.independent.total)} figures match exactly.`],
     ["Robustness", `${pct(F.seed_sweep.detected, F.seed_sweep.planted)} detection across ${fmtInt(F.seed_sweep.seeds)} independent test datasets (${fmtInt(F.seed_sweep.detected)}/${fmtInt(F.seed_sweep.planted)}), ${fmtInt(F.seed_sweep.false_positives)} false alarms.`],
-    ["Specificity", `${fmtInt(sp.false_positives)} false alarms across ${fmtInt(sp.runs)} test runs (default seed, ${fmtInt(sp.sweep_runs)}-seed sweep, ${fmtInt(sp.sensitivity_runs)} sensitivity runs, 3× scale test), including ${fmtInt(sp.scale_entities_without_plants)} entities with no planted weakness at 3× scale.`],
+    ["Holdout", `${pct(F.holdout.detected, F.holdout.planted)} detection on ${fmtInt(F.holdout.seeds)} seeds never used before (${fmtInt(F.holdout.detected)}/${fmtInt(F.holdout.planted)}), run once with frozen settings, ${fmtInt(F.holdout.false_positives)} false alarms.`],
+    ["Specificity", `${fmtInt(sp.false_positives)} false alarms across ${fmtInt(sp.runs)} test runs (default seed, ${fmtInt(sp.sweep_runs)}-seed sweep, ${fmtInt(sp.holdout_runs)} holdout seeds, ${fmtInt(sp.sensitivity_runs)} sensitivity runs, 3× scale test), including ${fmtInt(sp.scale_entities_without_plants)} entities with no planted weakness at 3× scale.`],
     ["Scale", `${fmtInt(sc.alerts)} alerts and ${fmtInt(sc.workflow_rows)} workflow records (${fmtInt(sc.entities)} entities) scored in about ${sc.score_seconds.toFixed(1)} seconds on a laptop; peak memory about ${sc.peak_memory_gb.toFixed(2)} GB.`],
     ["Tamper-evident", "Hash-chained audit log, SHA-256 receipt for every submitted file, lineage to the source row."],
     ["Privacy", "Analyst identities pseudonymised (keyed HMAC-SHA256); fully offline, with no external services or AI."],
@@ -791,7 +792,7 @@ async function viewAbout() {
       <li><b>Findings &amp; review packs</b> — deterministic explanations, evidence drill-down and a 20-case review pack per entity.</li></ol>
       <p class="note"><a href="#/method">Full method</a> · <a href="#/indicators">Indicator catalogue</a></p></section>
     <div class="grid g2 section">
-      <section class="card" aria-labelledby="hh"><h2 id="hh">Why these results can be trusted</h2>${trustList([T[0], T[1], T[4], T[5]], F)}
+      <section class="card" aria-labelledby="hh"><h2 id="hh">Why these results can be trusted</h2>${trustList(["Independent re-implementation", "Holdout", "Tamper-evident", "Privacy"].map((n) => T.find((t) => t[0] === n)), F)}
         <p class="note"><a href="#/validation">Full validation</a></p></section>
       <section class="card" aria-labelledby="teh"><h2 id="teh">Team</h2><dl class="kv">
         <dt>Team</dt><dd>${esc(SITE.team)}</dd>${SITE.teamId ? `<dt>Team ID</dt><dd class="tnum">${esc(SITE.teamId)}</dd>` : ""}<dt>Institution</dt><dd>${esc(SITE.institution)}</dd><dt>Product</dt><dd>${esc(SITE.product)}</dd></dl></section>

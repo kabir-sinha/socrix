@@ -1,6 +1,6 @@
 """Repository hygiene: CI and Dependabot configuration, .gitignore, reference-data source record, problem
 statement mapping and the release documents."""
-import hashlib, json, re
+import hashlib, json, re, subprocess
 from pathlib import Path
 import pytest
 import yaml
@@ -109,30 +109,52 @@ def test_mapping_paths_exist():
 # ---- D02 release documents ------------------------------------------------------------------------------------
 README = (ROOT / "README.md").read_text()
 PENDING = set()                                                          # every README link resolves
-PLACEHOLDERS = {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{MEM48}}", "{{61}}"}   # filled in Batch 7
-DOC_PLACEHOLDERS = {
-    "docs/ARCHITECTURE.md": {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{MEM48}}"},
-    "docs/VALIDATION.md": {"{{ALERTS_16}}", "{{WORKFLOW_16}}", "{{T16}}", "{{T48}}", "{{T48_RUNS}}", "{{MEM16}}", "{{MEM48}}",
-                           "{{MEM48_SCORE}}", "{{DEMO16}}", "{{RUN_DATE}}", "{{AXE_VERSION}}", "{{AXE_VIEWS}}",
-                           "{{AXE_VIOLATIONS}}", "{{AXE_DATE}}", "{{KEYBOARD_RESULT}}"},
-}
-
-
 def test_readme_local_links_resolve():
     links = {l.split("#")[0] for l in re.findall(r"\]\(([^)]+)\)", README) if not re.match(r"https?:", l)}
     missing = {l for l in links if l and not (ROOT / l).exists()}
     assert missing <= PENDING, missing
 
 
-def test_placeholders_are_only_the_batch_7_values():
-    assert set(re.findall(r"\{\{[^}]*\}\}", README)) == PLACEHOLDERS
-    for f in ("CHANGELOG.md", "CITATION.cff"):
-        assert set(re.findall(r"\{\{[^}]*\}\}", (ROOT / f).read_text())) == {"{{RELEASE_DATE}}"}
-    for f, want in DOC_PLACEHOLDERS.items():
-        assert set(re.findall(r"\{\{[^}]*\}\}", (ROOT / f).read_text())) == want, f
-    for f in ("NOTICE", "SECURITY.md", "docs/privacy.md", "docs/PS_MAPPING.md", "data/reference/SOURCE.md", "LICENSE"):
-        assert "{{" not in (ROOT / f).read_text(), f
+def test_no_placeholder_is_left_in_a_tracked_file():
+    """Double-brace fill-ins are gone everywhere. A workflow expression starts with a dollar sign and is not one."""
+    files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
+    hits = []
+    for f in files:
+        raw = (ROOT / f).read_bytes() if f and (ROOT / f).is_file() else b""
+        if b"\0" in raw:                                                     # fonts and the screenshot
+            continue
+        rx = r"\{\{[A-Z0-9_]+\}\}" if f.endswith(".py") else r"(?<!\$)\{\{"   # Python code writes literal braces doubled
+        hits += [f"{f}: {m}" for m in re.findall(rx, raw.decode("utf-8"))]
+    assert hits == []
     assert "<!-- DRAFT" not in README
+
+
+def test_release_date_is_the_same_everywhere():
+    date = str(yaml.safe_load((ROOT / "CITATION.cff").read_text())["date-released"])
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) and f"## [1.0.0] — {date}\n" in (ROOT / "CHANGELOG.md").read_text()
+
+
+def test_measured_figures_come_from_the_facts_file():
+    f = json.loads((ROOT / "socrix" / "facts.json").read_text())
+    d, s, h, a = f["demo"], f["scale"], f["holdout"], f["accessibility"]
+    val, arch = ((ROOT / "docs" / n).read_text() for n in ("VALIDATION.md", "ARCHITECTURE.md"))
+    demo = f"{d['alerts']:,} alerts and {d['workflow_rows']:,} workflow rows"
+    peak = f"peak memory {s['peak_memory_gb']:.2f} GB"
+    assert f"{demo} scored in {d['score_seconds']} s; three times that volume in {s['score_seconds']} s, {peak}" in README
+    assert f"scored in {s['score_seconds']} s: [docs/VALIDATION.md]" in README and f"| {f['tests']} automated tests" in README
+    assert f"{demo} score in {d['score_seconds']} s; 3× that volume ({s['entities']} CSEs) in {s['score_seconds']} s, {peak}" in arch
+    pct = f"({100 * h['detected'] / h['planted']:.1f}%)"
+    assert f"{h['detected']} of {h['planted']} {pct}, {h['false_positives']} false positives" in README
+    runs = ", ".join(str(x) for x in s["score_runs"])
+    for text in (f"Holdout seeds {h['first_seed']}–{h['last_seed']} | {h['detected']}/{h['planted']} {pct} | {h['false_positives']} | 0 |",
+                 f"score step for {s['entities']} entities {s['score_seconds']} s (best of 3: {runs})",
+                 f"peak resident memory {s['peak_memory_gb']:.2f} GB", f"{s['score_peak_memory_gb']:.2f} GB for the score step alone",
+                 f"score step {d['score_seconds']} s (best of 3), peak memory {d['peak_memory_gb']:.2f} GB; full `socrix demo` {d['run_seconds']} s",
+                 f"axe-core {a['axe_version']}:", f"on {a['views']} views", f"**{a['violations']} violations** ({a['date']}"):
+        assert text in val, text
+    misses = re.findall(r"^\| (20260\d\d) \|", val, flags=re.M)
+    assert len(misses) == h["planted"] - h["detected"] and val.count(": abstained |") == h["abstained"]
+    assert f"{h['seeds'] - len(set(misses))} of the {h['seeds']} seeds had no miss" in val and s["score_seconds"] == min(s["score_runs"])
 
 
 def test_readme_wording():
@@ -147,7 +169,7 @@ def test_citation_and_changelog():
     cff = yaml.safe_load((ROOT / "CITATION.cff").read_text())
     assert cff["version"] == socrix.__version__ and cff["license"] == "Apache-2.0" and cff["cff-version"] == "1.2.0"
     log = (ROOT / "CHANGELOG.md").read_text()
-    assert "## [1.0.0] — {{RELEASE_DATE}}" in log and "[1.0.0]: https://github.com/kabir-sinha/socrix/releases/tag/v1.0.0" in log
+    assert "[1.0.0]: https://github.com/kabir-sinha/socrix/releases/tag/v1.0.0" in log
     assert "Keep a Changelog" in log
 
 
@@ -177,7 +199,7 @@ def test_constraints_are_fully_hash_pinned():
 
 # ---- D04 docs edits ---------------------------------------------------------------------------------------------------
 def test_validation_issue_numbers_run_without_gaps():
-    nums = [int(n) for n in re.findall(r"^\| (\d+) \|", (ROOT / "docs" / "VALIDATION.md").read_text(), flags=re.M)]
+    nums = [int(n) for n in re.findall(r"^\| (\d{1,3}) \|", (ROOT / "docs" / "VALIDATION.md").read_text(), flags=re.M)]
     assert nums == list(range(1, len(nums) + 1))
 
 

@@ -217,7 +217,7 @@ def test_docs_agree_with_facts():
     assert f"{s['detected']}/{s['planted']} ({100 * s['detected'] / s['planted']:.1f}%)" in val
     assert f"{i['total']} indicator rows" in val and f"{i['matched']} of {i['total']} indicator rows identical" in readme
     assert f"0 false positives in {sp['runs']} runs" in val
-    assert sp["runs"] == sp["default_runs"] + sp["sweep_runs"] + sp["sensitivity_runs"] + sp["scale_runs"]
+    assert sp["runs"] == sp["default_runs"] + sp["sweep_runs"] + sp["holdout_runs"] + sp["sensitivity_runs"] + sp["scale_runs"]
 
 
 def test_facts_count_every_test(request):

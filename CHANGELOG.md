@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] — {{RELEASE_DATE}}
+## [1.0.0] — 2026-12-21
 
 ### Added
 - Evidence states: "no comparable peers", "evidence not supplied" and "no usable submission", none of them scored as behaviour.
@@ -15,6 +15,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Redaction of e-mail addresses, IPv4 addresses and user names in case notes at intake; notes left out of the offline report unless `--include-notes` is set.
 - Optional keyed audit chain (`SOCRIX_AUDIT_KEY`) and a digest of every input receipt in each score run.
 - Data stamp (as-of date; engine, catalogue and ATT&CK versions; SHA-256 over the inputs, entity profiles included, and of the settings, catalogue and ATT&CK file) in results, the report and the dashboard footer.
+- Browser audit script: axe-core on every view in both themes and two widths, a keyboard-only pass and a markup-injection check.
+- Holdout validation on 20 seeds never used before, run once with the catalogue and settings frozen.
 - Golden-numbers test for the demonstration run and one facts file behind the dashboard's validation figures.
 - `socrix export --site`: static site for GitHub Pages with a checker for its CSP, links and content; Pages workflow.
 - Privacy page in the dashboard; workload shown as a distribution labelled by rank within each period.

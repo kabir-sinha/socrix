@@ -1,13 +1,18 @@
 {
-  "measured": "2026-12-18",
-  "source": "docs/VALIDATION.md; timing and memory are replaced by the final rerun before release",
+  "measured": "2026-12-21",
+  "source": "docs/VALIDATION.md: every figure comes from the final runs on commit 30c38f1",
   "default_seed": {"detected": 34, "planted": 34, "false_positives": 0, "related_cofindings": 9},
   "seed_sweep": {"seeds": 10, "detected": 336, "planted": 340, "false_positives": 0},
+  "holdout": {"seeds": 20, "first_seed": 2026001, "last_seed": 2026020, "detected": 672, "planted": 680, "abstained": 3,
+              "false_positives": 0},
   "independent": {"matched": 576, "total": 576},
-  "specificity": {"runs": 24, "default_runs": 1, "sweep_runs": 10, "sensitivity_runs": 12, "scale_runs": 1,
+  "specificity": {"runs": 44, "default_runs": 1, "sweep_runs": 10, "holdout_runs": 20, "sensitivity_runs": 12, "scale_runs": 1,
                   "false_positives": 0, "scale_entities_without_plants": 37},
-  "scale": {"entities": 48, "alerts": 127452, "workflow_rows": 525287, "score_seconds": 9.0, "peak_memory_gb": 1.01},
+  "demo": {"entities": 16, "alerts": 41153, "workflow_rows": 165574, "score_seconds": 2.3, "run_seconds": 5.8, "peak_memory_gb": 0.54},
+  "scale": {"entities": 48, "alerts": 127452, "workflow_rows": 525287, "score_seconds": 8.6, "score_runs": [8.6, 8.8, 9.4],
+            "run_seconds": 18.0, "peak_memory_gb": 1.02, "score_peak_memory_gb": 0.92},
+  "accessibility": {"axe_version": "4.14.1", "views": 22, "violations": 0, "date": "2026-12-21"},
   "catalogue": {"indicators": 12, "areas_covered": 7, "areas": 8},
   "attack": {"version": "20.1", "tactics": 15},
-  "tests": 391
+  "tests": 393
 }

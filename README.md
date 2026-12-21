@@ -21,11 +21,12 @@ Demonstration dataset (SimSOC, synthetic). Not data from any real organisation. 
 |---|---|---|
 | Planted weaknesses found, default seed | 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities | `docs/VALIDATION.md` §2 |
 | Recall across 10 further seeds | 336 of 340 (98.8%), 0 false positives | `docs/VALIDATION.md` §2 |
+| Recall on 20 holdout seeds, run once with frozen settings | 672 of 680 (98.8%), 0 false positives | `docs/VALIDATION.md` §2 |
 | Independent re-implementation | 576 of 576 indicator rows identical | `scripts/independent/compare.py` |
-| Scale | {{ALERTS_16}} alerts and {{WORKFLOW_16}} workflow rows scored in {{T16}} s; three times that volume in {{T48}} s, peak memory {{MEM48}} GB | `docs/VALIDATION.md` §5.4 |
+| Scale | 41,153 alerts and 165,574 workflow rows scored in 2.3 s; three times that volume in 8.6 s, peak memory 1.02 GB | `docs/VALIDATION.md` §5.4 |
 | Indicators | 12, across 7 of the brief's 8 capability areas | `socrix/catalogue.yaml` |
 | Reference | MITRE ATT&CK Enterprise v20.1 | `data/reference/attack_ref_v20_1.json` |
-| Tests | {{61}} automated tests on Python 3.12 and 3.15 | `.github/workflows/ci.yml` |
+| Tests | 393 automated tests on Python 3.12 and 3.15 | `.github/workflows/ci.yml` |
 
 ## What it does
 
@@ -60,7 +61,7 @@ Python · pandas · DuckDB · scikit-learn · FastAPI · plain JavaScript with n
 | Complexity | 12 indicators on peer and policy tracks, a power-mean Supervisory Attention Index with rank ranges under weighting uncertainty: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3 |
 | Feasibility | Runs offline on one laptop; 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities: `socrix verify` |
 | Explainability | One sentence per finding, drill-down to the source row, 576 of 576 indicator rows matched by an independent re-implementation: dashboard **Entities** → finding → evidence; `scripts/independent/` |
-| Scalability | 127,452 alerts and 525,287 workflow rows (48 entities) scored in {{T48}} s: [docs/VALIDATION.md](docs/VALIDATION.md) §5.4 |
+| Scalability | 127,452 alerts and 525,287 workflow rows (48 entities) scored in 8.6 s: [docs/VALIDATION.md](docs/VALIDATION.md) §5.4 |
 | User experience | Dashboard with drill-down, keyboard navigation, light and dark themes, aiming to meet WCAG 2.2 AA: the live demonstration above |
 
 ## Design decisions

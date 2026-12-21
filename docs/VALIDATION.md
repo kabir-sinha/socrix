@@ -15,14 +15,30 @@ The grading unit is the finding, keyed as (entity, period, indicator):
 |---|---|---|---|
 | Default seed 26157 | 34/34 (100%) | 0 | 0 |
 | Seeds 1–10 (`scripts/seed_sweep.py`) | 336/340 (98.8%) | 0 | 0 |
+| Holdout seeds 2026001–2026020 | 672/680 (98.8%) | 0 | 0 |
 
 Default seed: 34 of 34 planted weaknesses, 9 related co-findings, none on the 5 clean entities.
 
-The 4 misses on the other seeds, each checked by hand:
+The 4 misses on seeds 1–10, each checked by hand:
 - Seed 7, PWR-03 EG-03 (2026-06): 1 of 9 critical TPs not escalated. That is too weak to call.
 - Seed 7, PWR-03 EG-03 (2026-08): n = 4, below the minimum n of 5, so the engine abstained correctly.
 - Seed 10, PWR-03 EG-03 (2026-08): 2 of 7 not escalated, modified z 0.6.
 - Seed 1, PWR-06 EG-05 (2026-06): modified z 2.99, just under the 3.5 line, because the peer spread was wide.
+
+**Holdout (2026-12-21).** Seeds 1–10 were used while the engine was built. These 20 seeds were not: they ran once, on commit 30c38f1, and nothing was changed afterwards. The settings, catalogue and ATT&CK file had the same SHA-256 before and after (settings `aab2e6c6ec8a…`, catalogue 2026.12 `dee1263d6da2…`, ATT&CK `30e0a9f03b29…`). 12 of the 20 seeds had no miss. The 8 misses:
+
+| Seed | Entity, period | Indicator | What the engine saw |
+|---|---|---|---|
+| 2026002 | PWR-03, 2026-08 | EG-03 | 1 of 5 critical TPs not escalated |
+| 2026004 | PWR-03, 2026-06 | EG-03 | 1 of 5 critical TPs not escalated |
+| 2026009 | PWR-03, 2026-07 | EG-03 | 4 of 4, below the minimum n of 5: abstained |
+| 2026015 | PWR-03, 2026-06 | EG-03 | 4 of 4, below the minimum n of 5: abstained |
+| 2026018 | PWR-03, 2026-06 | EG-03 | 4 of 4, below the minimum n of 5: abstained |
+| 2026008 | PWR-06, 2026-06 | EG-05 | 28 of 41 pairs, concern 46.7 (near threshold) |
+| 2026011 | PWR-06, 2026-06 | EG-05 | 27 of 40 pairs, concern 38.0 (near threshold) |
+| 2026016 | BFS-06, 2026-08 | NS-05 | 3.1 alerts per critical asset, concern 48.2 (near threshold) |
+
+The holdout uses the same generator, so it tests new random draws, not new kinds of weakness.
 
 This is honest behaviour for small samples. Synthetic results show the engine behaves as designed; they are not evidence of accuracy on real SOCs.
 
@@ -69,17 +85,18 @@ Each fix is locked in by a regression test in `tests/`.
 | 36 | An entity without one usable alert row disappeared from the results | Entities were listed from loaded alerts | Roster built from profiles; completeness finding (NS-08) and "Missing submissions" list | `test_entity_without_usable_alerts_stays_on_the_roster` |
 | 37 | An interrupted ingest left no evidence store | The old store was deleted first | Store built and checked in a temporary file, then swapped in | `test_interrupted_ingest_keeps_the_previous_store`, `test_killed_ingest_keeps_the_previous_store` |
 | 38 | A changed `profile.json` left no trace in the data stamp | Only the five data files had receipts | Receipt for the profile; stamp also covers settings, catalogue and reference | `test_a_profile_change_changes_the_stamp` |
+| 39 | On a 390px screen the Method formulas scrolled sideways but could not be reached by keyboard | Scrolling box without a focusable element | Formulas wrap | `scripts/ui_audit.py` (axe at 390px) |
 
 ## 5. Verification
 
 ### 5.1 Independent recalculation
 Every indicator and score was re-implemented from the written specification alone, without access to the engine code, reading the same evidence snapshot.
-- 576 indicator rows (16 entities × 3 periods × 12 indicators), compared on k, n, value, peer median, modified z, peer concern, policy concern and concern: **0 mismatches**.
+- 576 indicator rows (16 entities × 3 periods × 12 indicators), compared on k, n, value, peer median, modified z, peer concern, policy concern, concern and status: **0 mismatches**.
 - SAI, findings and coverage for every entity: identical.
 - This comparison surfaced issue 19. It was re-run after every later change, including the performance rewrite, still with 0 mismatches.
 
 ### 5.2 Detection limits (dose-response)
-Every planted weakness was scaled to a fraction of its default strength (`SOCRIX_DOSE`), over 3 seeds per dose. A dose of 1.0 reproduces the demo data byte for byte (SHA-256 identical).
+Every planted weakness was scaled to a fraction of its default strength (`SOCRIX_DOSE`), over 3 seeds per dose. A dose of 1.0 reproduces the demo data byte for byte (SHA-256 identical). Re-run on 2026-12-21 with the same counts.
 
 | Archetype | 0.15 | 0.25 | 0.50 | 0.75 |
 |---|---|---|---|---|
@@ -131,18 +148,19 @@ Below-threshold signals (concern 35–49) are shown on each entity page as "Near
 
 ### 5.3 UI, colour, accessibility
 The dashboard aims to meet WCAG 2.2 AA.
-- **axe-core {{AXE_VERSION}}:** WCAG 2.2 A/AA rules on {{AXE_VIEWS}} views × light/dark → **{{AXE_VIOLATIONS}} violations** ({{AXE_DATE}}).
-- **Keyboard only:** {{KEYBOARD_RESULT}}
-- **No page errors or console errors;** no horizontal overflow at 390px.
+- **axe-core 4.14.1:** WCAG 2.2 A/AA and best-practice rules on 22 views, light and dark, at 1300px and 390px → **0 violations** (2026-12-21, `scripts/ui_audit.py`).
+- **Keyboard only:** no mouse: skip link, all 9 navigation entries, table sorting, row to entity, finding to evidence to case, quick search, theme switch, and the drawer at 390px, each with a visible focus ring (2026-12-21, same script).
+- **No page errors or console errors;** no horizontal overflow at 1300px or 390px.
+- **Print:** `docs/ARCHITECTURE.md` prints on 2 A4 pages at 11 pt body text (9 pt tables, 15 mm margins; 2026-12-21).
 - **Concern scale:** checked for a single hue, monotone lightness and adjacent ΔL ≥ 0.06. The low end deliberately recedes on the heatmap.
 - **Identity is never shown by colour alone:** the red "self" dot also carries a text label.
 
 ### 5.4 Security, robustness, scale
-- **XSS:** HTML/JS payloads were placed in a case note, a detector name and an asset ID of a real submission. They were not executed on the live server or in the static report; they display as text.
+- **XSS:** HTML/JS payloads were placed in a case note, a detector name and an asset ID of a real submission. They were not executed on the live server or in the static report; they display as text (`python scripts/ui_audit.py --xss`).
 - **Hostile inputs:** SQL-injection-shaped paths and parameters, path traversal and unbounded paging all return 404/422, and the tables stay intact. POST and DELETE return 405. The web assets make no external requests. All covered by tests.
 - **Scale:** 48 entities, 127,452 alerts, 525,287 workflow rows, 92,160 asset rows (via SOCRIX_ENTITIES_PER_SECTOR=24). Still 34/34 detected with **0 false positives across the 37 entities with no planted weakness**.
-  - A single laptop, {{RUN_DATE}}: score step for 48 entities {{T48}} s (best of 3: {{T48_RUNS}}); peak resident memory {{MEM48}} GB for the full `socrix demo` run (generate + ingest + score + bench), {{MEM48_SCORE}} GB for the score step alone.
-  - A single laptop, {{RUN_DATE}}, standard 16-entity demo ({{ALERTS_16}} alerts, {{WORKFLOW_16}} workflow rows): score step {{T16}} s (best of 3), peak memory {{MEM16}} GB; full `socrix demo` {{DEMO16}} s wall clock.
+  - A single laptop, 2026-12-21: score step for 48 entities 8.6 s (best of 3: 8.6, 8.8, 9.4); peak resident memory 1.02 GB for the full `socrix demo` run (generate + ingest + score + bench), 0.92 GB for the score step alone.
+  - A single laptop, 2026-12-21, standard 16-entity demo (41,153 alerts, 165,574 workflow rows): score step 2.3 s (best of 3), peak memory 0.54 GB; full `socrix demo` 5.8 s wall clock (best of 3).
   - Commands, each in a fresh `SOCRIX_HOME` with `data/reference` copied in (never `./data`):
     ```bash
     SOCRIX_HOME=$H SOCRIX_ENTITIES_PER_SECTOR=24 SOCRIX_PSEUDONYM_KEY=timing /usr/bin/time -l socrix demo    # 48 entities: full run + peak RSS
@@ -152,14 +170,17 @@ The dashboard aims to meet WCAG 2.2 AA.
     The scoring time is the one `socrix score` prints ("Scored N entities … in X s"); peak memory is `maximum resident set size` from `/usr/bin/time -l`.
 
 ### 5.5 Specificity total
-Specificity total: 0 false positives in 24 runs (1 default seed, 10-seed sweep, 12 sensitivity runs, 1 3×-scale run)
+Specificity total: 0 false positives in 44 runs (1 default seed, 10-seed sweep, 20 holdout seeds, 12 sensitivity runs, 1 3×-scale run)
 
 ## 6. How to re-run everything
+The figures above come from one session on 2026-12-21 (UTC), on a clean export of commit 30c38f1, with the commands below (Python 3.13).
 ```bash
 pytest -q                                   # every test
 socrix verify                               # demo rerun, golden numbers, independent check: one PASS/FAIL table
 socrix demo                                 # default-seed benchmark
 python scripts/seed_sweep.py 1 2 3 4 5 6 7 8 9 10
+python scripts/seed_sweep.py 2026001 2026002 2026003   # holdout: seeds 2026001 to 2026020
 SOCRIX_DOSE=0.5 SOCRIX_HOME="$(mktemp -d)" python scripts/dose_worker.py 1     # one detection-limit run
+pip-audit --strict --disable-pip --require-hashes -r requirements/ci.txt      # no known vulnerabilities
 socrix serve & python scripts/ui_audit.py node_modules/axe-core/axe.min.js   # needs playwright + npm i axe-core
 ```
