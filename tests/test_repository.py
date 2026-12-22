@@ -45,8 +45,8 @@ def test_ci_tests_on_oldest_and_newest_python_with_hash_pinned_installs():
 
 def test_ci_privacy_scans_cover_own_commits_and_full_history():
     guard = "\n".join(s.get("run", "") for s in CI["jobs"]["privacy-guard"]["steps"])
-    assert "privacy_guard.py tree" in guard and 'commits --from "$FROM" --to HEAD' in guard and "privacy_guard.py history" in guard
-    assert "git merge-base" in guard
+    assert "privacy_guard.py tree" in guard and 'commits --from "$FROM" --to "$TO"' in guard and "privacy_guard.py history" in guard
+    assert "git merge-base" in guard and 'pull_request) TO="$PR_HEAD"' in guard           # the pull request's own commits only
     leaks = CI["jobs"]["gitleaks"]
     run = "\n".join(s.get("run", "") for s in leaks["steps"])
     assert "github.com/zricethezav/gitleaks/v8@83d9cd684c87d95d656c1458ef04895a7f1cbd8e" in run   # v8.30.1 tag commit

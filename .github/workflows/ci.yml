@@ -69,17 +69,19 @@ jobs:
           PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
+          TO=HEAD
           case "$EVENT" in
-            pull_request) FROM="$(git merge-base "$PR_BASE" HEAD)" ;;
+            pull_request) TO="$PR_HEAD"; FROM="$(git merge-base "$PR_BASE" "$PR_HEAD")" ;;   # HEAD is GitHub's temporary merge commit
             push) FROM="$PUSH_BEFORE" ;;
             *) FROM="" ;;
           esac
           if [ -z "$FROM" ]; then
             python scripts/privacy_guard.py history     # weekly or manual: every commit
           else
-            python scripts/privacy_guard.py commits --from "$FROM" --to HEAD   # an all-zero or unknown base means every commit
+            python scripts/privacy_guard.py commits --from "$FROM" --to "$TO"   # an all-zero or unknown base means every commit
           fi
 
   gitleaks:
