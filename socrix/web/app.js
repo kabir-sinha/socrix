@@ -452,12 +452,11 @@ async function viewOverview(q) {
         ${AREAS.map((a) => { const on = coveredAreas().has(a), n = ents.filter((e) => e.findings.some((f) => CAT[f] && CAT[f].area === a)).length;
           return `<tr><th scope="row">${esc(a)}${on ? "" : `<span class="sub">${cap(areaNote(a))}</span>`}</th><td class="num">${on ? n : "n/a"}</td><td class="barcell">${on && n ? `<span class="bar" style="width:${(100 * n) / ents.length}%"></span>` : ""}</td></tr>`; }).join("")}</tbody></table>`, { src: scoreSrc() })}
     </div>`);
-  const label = document.querySelector("#heat").closest("section").getAttribute("aria-labelledby");
   const draw = () => {
     let rows = ents.filter((e) => st.sector === "all" || e.sector === st.sector);
     if (st.sort === "name") rows = rows.slice().sort((a, b) => a.entity_id.localeCompare(b.entity_id));
     else if (st.sort === "findings") rows = rows.slice().sort((a, b) => b.findings.length - a.findings.length || (b.sai || 0) - (a.sai || 0));
-    $("heat").innerHTML = `<table class="heat" aria-labelledby="${label}"><thead><tr>${th("Entity")}${th("SAI", "num wide-only")}${th("Rank range", "num wide-only")}${shown.map((a) => th(a, "c")).join("")}${th("Findings", "codes-col")}</tr></thead><tbody>
+    $("heat").innerHTML = `<table class="heat" aria-label="Concern by capability area"><thead><tr>${th("Entity")}${th("SAI", "num wide-only")}${th("Rank range", "num wide-only")}${shown.map((a) => th(a, "c")).join("")}${th("Findings", "codes-col")}</tr></thead><tbody>
       ${rows.map((e) => `<tr data-href="#/e/${enc(e.entity_id)}"><th scope="row">${entLink(e.entity_id)}<span class="sub">${esc(e.sector)}, ${esc(e.size_band)}</span><span class="sub narrow-only">SAI ${fmtIdx(e.sai)}</span><span class="sub narrow-only">Rank ${rankRange(e)}</span></th>
         <td class="num wide-only">${fmtIdx(e.sai)}</td><td class="num wide-only">${rankRange(e)}</td>
         ${shown.map((a) => { const c = e.areas[a]; return c == null ? `<td class="cell na" title="${esc(a)}: ${areaNote(a)}">n/a</td>` : `<td class="cell ${hcls(c)}" title="${esc(a)}: concern ${fmtConcern(c)}">${fmtConcern(c)}</td>`; }).join("")}
