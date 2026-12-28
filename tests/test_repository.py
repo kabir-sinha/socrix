@@ -63,10 +63,11 @@ def test_ci_uses_only_the_privacy_terms_secret():
 
 
 # ---- I02 Dependabot -------------------------------------------------------------------------------------------
-def test_dependabot_weekly_for_pip_and_actions():
+def test_dependabot_opens_security_updates_only():
     d = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text())
     assert d["version"] == 2
     assert {(u["package-ecosystem"], u["schedule"]["interval"]) for u in d["updates"]} == {("pip", "weekly"), ("github-actions", "weekly")}
+    assert [u["open-pull-requests-limit"] for u in d["updates"]] == [0, 0]  # 0 stops version updates only
 
 
 # ---- I03 .gitignore -------------------------------------------------------------------------------------------
